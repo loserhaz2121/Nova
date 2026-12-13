@@ -1,1 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nova نوفا</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <meta name="theme-color" content="#007A3D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="config.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    body { font-family: 'Cairo', sans-serif; background: #0f172a; margin: 0; }
+    .android-frame { max-width: 480px; margin: 0 auto; min-height: 100dvh; background: #f1f5f9; position: relative; display: flex; flex-direction: column; }
+    .jo-bar { height: 4px; background: linear-gradient(to left, #000 25%, #CE1126 50%, #007A3D 100%); }
+    .map-box { height: 220px; width: 100%; border-radius: 16px; overflow: hidden; background: #e2e8f0; isolation: isolate; position: relative; z-index: 1; }
+    .nav-active { color: #047857 !important; }
+    .nav-active .nav-pill { background: #d1fae5; }
+  </style>
+</head>
+<body>
+<div class="android-frame shadow-2xl">
+  <div class="jo-bar sticky top-0 z-50"></div>
 
+  <header class="bg-slate-900 text-white px-4 py-3 sticky top-1 z-40 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2.5">
+      <img src="logo.svg" alt="Nova" class="w-10 h-10 rounded-xl shadow" />
+      <div>
+        <h1 class="text-base font-extrabold leading-tight">نوفا <span class="text-emerald-400">Nova</span></h1>
+        <p class="text-[11px] text-slate-300">إربد • عمّان • الزرقاء • المفرق</p>
+      </div>
+    </div>
+    <div id="topRightArea" class="hidden flex items-center gap-2">
+      <span id="rolePill" class="text-[11px] font-bold bg-emerald-800/80 border border-emerald-500/40 px-2.5 py-1 rounded-full"></span>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90%] px-5 py-3 rounded-2xl shadow-2xl text-white font-bold text-xs text-center"></div>
+
+  <main class="flex-1 p-3.5 pb-24">
+    <!-- الدخول والتسجيل -->
+    <section id="authSection" class="mt-3 bg-white rounded-3xl shadow-md p-5 border border-slate-100">
+      <div class="text-center mb-4">
+        <img src="logo.svg" alt="Nova" class="w-20 h-20 mx-auto mb-2.5 shadow-lg rounded-2xl" />
+        <h2 id="authTitle" class="text-xl font-extrabold text-slate-900">تسجيل الدخول</h2>
+        <div class="mt-2 inline-flex gap-2 text-[11px] font-bold bg-slate-100 px-3 py-1.5 rounded-full">
+          <span class="text-emerald-700">الأجرة: 5 د.أ/راكب</span><span class="text-slate-300">|</span><span class="text-red-600">العمولة: 1 د.أ/سيارة</span>
+        </div>
+      </div>
+      <form id="authForm" class="space-y-3">
+        <div id="registerFields" class="hidden space-y-3">
+          <input id="regName" type="text" placeholder="الاسم الكامل (مثال: أحمد الزعبي)" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm" />
+          <select id="regRole" onchange="toggleCaptainFields()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold">
+            <option value="customer">👤 حساب راكب (عميل)</option>
+            <option value="captain">🚘 حساب كابتن (سائق)</option>
+          </select>
+          <div id="captainExtraFields" class="hidden grid grid-cols-2 gap-2">
+            <input id="regCarModel" type="text" placeholder="السيارة (سوناتا 2018)" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 text-xs" />
+            <input id="regCarPlate" type="text" placeholder="رقم اللوحة (20-12345)" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 text-xs" />
+          </div>
+        </div>
+        <input id="authPhone" type="tel" required placeholder="رقم الهاتف (079XXXXXXX)" maxlength="10" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-left" dir="ltr" />
+        <input id="authPassword" type="password" required minlength="6" placeholder="كلمة المرور (6 خانات فأكثر)" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm" />
+        <button type="submit" id="authSubmitBtn" class="w-full bg-emerald-700 active:scale-95 transition text-white font-extrabold py-3.5 rounded-2xl shadow-lg">دخول</button>
+      </form>
+      <button onclick="toggleAuthMode()" id="toggleAuthBtn" class="w-full mt-4 text-xs text-emerald-700 font-extrabold py-2">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
+    </section>
+
+    <!-- العميل -->
+    <div id="custTabTrips" class="app-screen hidden space-y-3">
+      <div class="bg-white p-3.5 rounded-3xl shadow-sm border grid grid-cols-2 gap-2">
+        <div><label class="text-[11px] font-bold text-slate-500 mr-1">من محافظة</label><select id="filterFrom" onchange="renderAvailableTrips()" class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="">الكل</option><option value="إربد">إربد</option><option value="عمّان">عمّان</option><option value="الزرقاء">الزرقاء</option><option value="المفرق">المفرق</option></select></div>
+        <div><label class="text-[11px] font-bold text-slate-500 mr-1">إلى محافظة</label><select id="filterTo" onchange="renderAvailableTrips()" class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="">الكل</option><option value="إربد">إربد</option><option value="عمّان">عمّان</option><option value="الزرقاء">الزرقاء</option><option value="المفرق">المفرق</option></select></div>
+      </div>
+      <div id="availableTripsList" class="space-y-3"></div>
+    </div>
+
+    <div id="custTabBookings" class="app-screen hidden space-y-3">
+      <h2 class="text-base font-extrabold px-1">🎫 حجوزاتي</h2>
+      <div id="myBookingsList" class="space-y-3"></div>
+    </div>
+
+    <div id="custTabProfile" class="app-screen hidden space-y-3">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border text-center space-y-2">
+        <div class="w-16 h-16 bg-emerald-100 text-emerald-800 rounded-full mx-auto flex items-center justify-center text-2xl font-extrabold">👤</div>
+        <h3 id="custProfName" class="text-lg font-extrabold"></h3>
+        <p id="custProfPhone" class="text-sm text-slate-500" dir="ltr"></p>
+        <div class="bg-emerald-50 text-emerald-800 rounded-2xl p-3 text-xs font-bold">الأجرة الموحدة في نوفا: 5 دنانير لكل راكب</div>
+      </div>
+      <button onclick="installAndroidApp()" id="installBtnCust" class="hidden w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق Nova على هاتفك</button>
+      <button onclick="handleLogout()" class="w-full bg-red-600 active:scale-95 transition text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
+    </div>
+
+    <!-- الكابتن -->
+    <div id="capTabTrips" class="app-screen hidden space-y-3">
+      <div id="capPendingBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-3xl text-xs font-bold">⏳ حسابك بانتظار موافقة الإدارة لتفعيل نشر الرحلات.</div>
+      <h2 class="text-base font-extrabold px-1">🚘 رحلاتي والركاب</h2>
+      <div id="captainTripsList" class="space-y-3"></div>
+    </div>
+
+    <div id="capTabAdd" class="app-screen hidden space-y-3">
+      <div id="capAddBlocked" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-5 rounded-3xl text-center text-sm font-bold">⏳ لا يمكنك نشر رحلة قبل موافقة الإدارة على حسابك.</div>
+      <div id="capAddCard" class="bg-white p-4 rounded-3xl shadow-sm border space-y-3">
+        <h2 class="text-base font-extrabold border-b pb-2">➕ نشر رحلة جديدة</h2>
+        <form id="createTripForm" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[11px] font-bold">من</label><select id="tripFrom" onchange="centerCaptainMap()" required class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="إربد">إربد</option><option value="عمّان">عمّان</option><option value="الزرقاء">الزرقاء</option><option value="المفرق">المفرق</option></select></div>
+            <div><label class="text-[11px] font-bold">إلى</label><select id="tripTo" required class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="الزرقاء">الزرقاء</option><option value="عمّان">عمّان</option><option value="إربد">إربد</option><option value="المفرق">المفرق</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[11px] font-bold">سعة السيارة</label><select id="tripSeats" required class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="4">4 ركاب (20 د.أ)</option><option value="3">3 ركاب (15 د.أ)</option></select></div>
+            <div><label class="text-[11px] font-bold">وقت الانطلاق</label><input id="tripTime" type="datetime-local" required class="w-full bg-slate-50 border rounded-2xl px-2 py-2.5 text-xs font-bold mt-0.5" /></div>
+          </div>
+          <input id="tripNotes" type="text" required placeholder="نقطة التجمع (مثال: مجمع عمان الجديد - مكيف)" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
+          <div class="space-y-2">
+            <div class="flex justify-between items-center"><span class="text-xs font-bold">📍 موقع الانطلاق</span><button type="button" onclick="useMyGPS('captain')" class="text-xs bg-slate-900 text-white px-3 py-1.5 rounded-xl font-bold">📡 موقعي GPS</button></div>
+            <div class="flex gap-2"><input id="captainMapSearch" type="text" placeholder="ابحث عن مكان (مثال: جامعة اليرموك)" class="flex-1 bg-slate-50 border rounded-2xl px-3 py-2 text-xs" /><button type="button" onclick="searchPlaceOnMap('captain')" class="bg-emerald-700 text-white px-4 py-2 rounded-2xl text-xs font-bold">بحث</button></div>
+            <div id="captainMap" class="map-box"></div>
+            <p id="captainCoordsText" class="text-[11px] text-emerald-700 font-bold"></p>
+          </div>
+          <button type="submit" class="w-full bg-emerald-700 active:scale-95 transition text-white font-extrabold py-3.5 rounded-2xl shadow-lg">نشر الرحلة الآن</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="capTabWallet" class="app-screen hidden space-y-3">
+      <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-3">
+        <div class="flex justify-between items-center">
+          <div><p id="capProfName" class="font-extrabold text-base"></p><p id="capProfCar" class="text-xs text-slate-300"></p></div>
+          <span id="capStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-700 text-center">
+          <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">رحلات مكتملة</p><p id="capTripsCount" class="text-2xl font-extrabold text-emerald-400">0</p></div>
+          <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">عمولة مستحقة (1 د/رحلة)</p><p id="capCommissionDue" class="text-2xl font-extrabold text-red-400">0 د.أ</p></div>
+        </div>
+      </div>
+      <button onclick="installAndroidApp()" id="installBtnCap" class="hidden w-full bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق Nova على هاتفك</button>
+      <button onclick="handleLogout()" class="w-full bg-red-600 active:scale-95 transition text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
+    </div>
+
+    <!-- الإدارة -->
+    <div id="admTabStats" class="app-screen hidden space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">رحلات مكتملة</p><p id="admCompletedTrips" class="text-3xl font-extrabold text-emerald-700 mt-1">0</p></div>
+        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">عمولات مستحقة</p><p id="admUnpaidComm" class="text-3xl font-extrabold text-red-600 mt-1">0 د.أ</p></div>
+        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">عمولات محصّلة</p><p id="admPaidComm" class="text-3xl font-extrabold text-amber-600 mt-1">0 د.أ</p></div>
+        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">الكباتن / الركاب</p><p id="admUsersCount" class="text-2xl font-extrabold text-slate-800 mt-1">0 / 0</p></div>
+      </div>
+      <button onclick="installAndroidApp()" id="installBtnAdm" class="hidden w-full bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق الإدارة على هاتفك</button>
+      <button onclick="handleLogout()" class="w-full bg-red-600 active:scale-95 transition text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
+    </div>
+
+    <div id="admTabCaptains" class="app-screen hidden space-y-3">
+      <h2 class="text-base font-extrabold px-1">👮 الكباتن والعمولات (1 دينار/رحلة)</h2>
+      <div id="adminCaptainsList" class="space-y-3"></div>
+    </div>
+
+    <div id="admTabTrips" class="app-screen hidden space-y-3">
+      <h2 class="text-base font-extrabold px-1">🗺️ مراقبة كافة الرحلات</h2>
+      <div id="adminTripsList" class="space-y-3"></div>
+    </div>
+  </main>
+
+  <nav id="bottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 px-2 py-1.5 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex justify-around items-center"></nav>
+</div>
+
+<!-- نافذة حجز المقعد -->
+<div id="bookingModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
+  <div class="bg-white w-full max-w-[480px] rounded-t-3xl p-5 max-h-[90dvh] overflow-y-auto space-y-3.5 shadow-2xl">
+    <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-1"></div>
+    <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">حجز مقعد في نوفا</h3><button onclick="closeBookingModal()" class="w-8 h-8 bg-slate-100 rounded-full font-bold text-slate-600">&times;</button></div>
+    <div id="modalTripSummary" class="bg-slate-50 p-3 rounded-2xl text-xs space-y-1 border"></div>
+    <div class="grid grid-cols-2 gap-2.5">
+      <div><label class="text-[11px] font-bold">عدد المقاعد</label><select id="bookingSeats" onchange="updateBookingTotal()" class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"></select></div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2 flex flex-col justify-center items-center"><span class="text-[11px] text-emerald-700 font-bold">الأجرة الإجمالية</span><span id="bookingTotalPrice" class="text-xl font-extrabold text-emerald-800">5 د.أ</span></div>
+    </div>
+    <input id="bookingPickupNote" type="text" required placeholder="وصف موقع ركوبك (مثال: مقابل البوابة الشمالية)" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
+    <div class="space-y-2">
+      <div class="flex justify-between items-center"><span class="text-xs font-bold">📍 حدد موقعك على الخريطة</span><button type="button" onclick="useMyGPS('customer')" class="text-xs bg-slate-900 text-white px-3 py-1.5 rounded-xl font-bold">📡 موقعي GPS</button></div>
+      <div class="flex gap-2"><input id="customerMapSearch" type="text" placeholder="ابحث عن مكان في الأردن..." class="flex-1 bg-slate-50 border rounded-2xl px-3 py-2 text-xs" /><button type="button" onclick="searchPlaceOnMap('customer')" class="bg-emerald-700 text-white px-4 py-2 rounded-2xl text-xs font-bold">بحث</button></div>
+      <div id="customerMap" class="map-box"></div>
+      <p id="customerCoordsText" class="text-[11px] text-emerald-700 font-bold"></p>
+    </div>
+    <button onclick="confirmBooking()" id="confirmBookingBtn" class="w-full bg-emerald-700 active:scale-95 transition text-white font-extrabold py-3.5 rounded-2xl shadow-lg">تأكيد الحجز الآن</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  if (typeof firebaseConfig === "undefined") alert("⚠️ تأكد من إنشاء ملف config.js ولصق كود Config من Firebase بداخله!");
+
+  const FARE = 5, COMM = 1;
+  const CITIES = { "إربد":{lat:32.5568,lng:35.8469}, "عمّان":{lat:31.9539,lng:35.9106}, "الزرقاء":{lat:32.0608,lng:36.0942}, "المفرق":{lat:32.3429,lng:36.2080} };
+  const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+
+  let isReg = false, curUser = null, curProf = null, allTrips = [], allBookings = [], allUsers = [], selTrip = null, unsubs = [], deferredPrompt = null;
+  let capMap = null, capMarker = null, custMap = null, custMarker = null;
+  let capCoords = { ...CITIES["إربد"] }, custCoords = { ...CITIES["إربد"] };
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); deferredPrompt = e;
+    ["installBtnCust", "installBtnCap", "installBtnAdm"].forEach(id => document.getElementById(id)?.classList.remove("hidden"));
+  });
+  window.installAndroidApp = async () => {
+    if (!deferredPrompt) return toast("افتح القائمة ⋮ في المتصفح واختر: تثبيت التطبيق");
+    deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
+  };
+
+  const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const waLink = p => `https://wa.me/962${p.replace(/\D/g, "").substring(1)}`;
+  const fmtDT = s => { const d = new Date(s); return isNaN(d) ? (s || "") : d.toLocaleString("ar-JO", { dateStyle:"medium", timeStyle:"short" }); };
+  function toast(msg, type = "ok") {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = `fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-[90%] px-5 py-3 rounded-2xl shadow-2xl text-white font-bold text-xs text-center ${type === "err" ? "bg-red-600" : "bg-slate-900"}`;
+    el.classList.remove("hidden"); setTimeout(() => el.classList.add("hidden"), 3500);
+  }
+  function phoneEmail(p) {
+    const c = p.replace(/\D/g, "");
+    if (!/^07[789]\d{7}$/.test(c)) throw new Error("أدخل رقم هاتف أردني صحيح (077 / 078 / 079)");
+    return `${c}@nova-jo.app`;
+  }
+
+  function setCoords(type, lat, lng) {
+    if (type === 'captain') { capCoords = { lat, lng }; document.getElementById("captainCoordsText").textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
+    else { custCoords = { lat, lng }; document.getElementById("customerCoordsText").textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
+  }
+  function initMap(type, lat, lng, zoom = 13) {
+    setCoords(type, lat, lng);
+    if (type === 'captain') {
+      if (!capMap) {
+        capMap = L.map('captainMap').setView([lat, lng], zoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(capMap);
+        capMarker = L.marker([lat, lng], { draggable: true }).addTo(capMap);
+        capMap.on('click', e => { capMarker.setLatLng(e.latlng); setCoords('captain', e.latlng.lat, e.latlng.lng); });
+        capMarker.on('dragend', () => { const p = capMarker.getLatLng(); setCoords('captain', p.lat, p.lng); });
+      } else { capMap.setView([lat, lng], zoom); capMarker.setLatLng([lat, lng]); }
+      setTimeout(() => capMap.invalidateSize(), 250);
+    } else {
+      if (!custMap) {
+        custMap = L.map('customerMap').setView([lat, lng], zoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(custMap);
+        custMarker = L.marker([lat, lng], { draggable: true }).addTo(custMap);
+        custMap.on('click', e => { custMarker.setLatLng(e.latlng); setCoords('customer', e.latlng.lat, e.latlng.lng); });
+        custMarker.on('dragend', () => { const p = custMarker.getLatLng(); setCoords('customer', p.lat, p.lng); });
+      } else { custMap.setView([lat, lng], zoom); custMarker.setLatLng([lat, lng]); }
+      setTimeout(() => custMap.invalidateSize(), 250);
+    }
+  }
+  window.centerCaptainMap = () => { const c = CITIES[document.getElementById("tripFrom").value]; if (c) initMap('captain', c.lat, c.lng, 13); };
+  window.useMyGPS = (type) => {
+    if (!navigator.geolocation) return toast("الهاتف لا يدعم GPS", "err");
+    toast("جاري تحديد موقعك...");
+    navigator.geolocation.getCurrentPosition(p => { initMap(type, p.coords.latitude, p.coords.longitude, 16); toast("تم تحديد موقعك 📍"); }, () => toast("فعّل الموقع GPS في الهاتف", "err"));
+  };
+  window.searchPlaceOnMap = async (type) => {
+    const q = document.getElementById(type === 'captain' ? 'captainMapSearch' : 'customerMapSearch').value.trim();
+    if (!q) return toast("اكتب اسم المكان للبحث", "err");
+    try {
+      toast("جاري البحث...");
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=jo&accept-language=ar&limit=1&q=${encodeURIComponent(q)}`);
+      const d = await res.json();
+      if (!d.length) return toast("لم يتم العثور على المكان، اكتب المحافظة بجانبه", "err");
+      initMap(type, parseFloat(d[0].lat), parseFloat(d[0].lon), 15);
+      toast(`تم التحديد: ${d[0].display_name.split(",")[0]} 📍`);
+    } catch { toast("تعذر البحث، حرّك الدبوس على الخريطة", "err"); }
+  };
+
+  const NAVS = {
+    customer: [{ id:"custTabTrips", icon:"🚗", label:"الرحلات" }, { id:"custTabBookings", icon:"🎫", label:"حجوزاتي" }, { id:"custTabProfile", icon:"👤", label:"حسابي" }],
+    captain:  [{ id:"capTabTrips", icon:"🚘", label:"رحلاتي" }, { id:"capTabAdd", icon:"➕", label:"رحلة جديدة" }, { id:"capTabWallet", icon:"💰", label:"محفظتي" }],
+    admin:    [{ id:"admTabStats", icon:"📊", label:"الملخص" }, { id:"admTabCaptains", icon:"👮", label:"الكباتن" }, { id:"admTabTrips", icon:"🗺️", label:"الرحلات" }]
+  };
+  function buildNav(role) {
+    const nav = document.getElementById("bottomNav");
+    nav.innerHTML = NAVS[role].map(item => `<button onclick="switchTab('${item.id}')" id="nav_${item.id}" class="flex-1 flex flex-col items-center py-1 text-slate-500 transition"><span class="nav-pill px-4 py-1 rounded-full text-lg leading-none">${item.icon}</span><span class="text-[11px] font-extrabold mt-0.5">${item.label}</span></button>`).join("");
+    nav.classList.remove("hidden");
+    window.switchTab(NAVS[role][0].id);
+  }
+  window.switchTab = (tabId) => {
+    document.querySelectorAll(".app-screen").forEach(el => el.classList.add("hidden"));
+    document.getElementById(tabId)?.classList.remove("hidden");
+    document.querySelectorAll("#bottomNav button").forEach(b => b.classList.remove("nav-active"));
+    document.getElementById(`nav_${tabId}`)?.classList.add("nav-active");
+    if (tabId === "capTabAdd" && curProf?.approved) setTimeout(() => capMap ? capMap.invalidateSize() : centerCaptainMap(), 200);
+  };
+
+  window.toggleAuthMode = () => {
+    isReg = !isReg;
+    document.getElementById("registerFields").classList.toggle("hidden", !isReg);
+    document.getElementById("authTitle").textContent = isReg ? "إنشاء حساب جديد" : "تسجيل الدخول";
+    document.getElementById("authSubmitBtn").textContent = isReg ? "إنشاء الحساب" : "دخول";
+    document.getElementById("toggleAuthBtn").textContent = isReg ? "لديك حساب بالفعل؟ تسجيل الدخول" : "ليس لديك حساب؟ أنشئ حساباً جديداً";
+  };
+  window.toggleCaptainFields = () => document.getElementById("captainExtraFields").classList.toggle("hidden", document.getElementById("regRole").value !== "captain");
+
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const phone = document.getElementById("authPhone").value.trim(), pass = document.getElementById("authPassword").value, email = phoneEmail(phone);
+      if (isReg) {
+        const name = document.getElementById("regName").value.trim(), role = document.getElementById("regRole").value;
+        const carModel = document.getElementById("regCarModel").value.trim(), carPlate = document.getElementById("regCarPlate").value.trim();
+        if (!name) return toast("أدخل اسمك الكامل", "err");
+        if (role === "captain" && (!carModel || !carPlate)) return toast("أدخل نوع السيارة واللوحة", "err");
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "users", cred.user.uid), { name, phone, role, carModel: role === "captain" ? carModel : "", carPlate: role === "captain" ? carPlate : "", approved: role === "customer", completedTrips: 0, commissionDue: 0, paidCommission: 0, createdAt: serverTimestamp() });
+        toast("أهلاً بك في تطبيق نوفا! 🎉");
+      } else { await signInWithEmailAndPassword(auth, email, pass); toast("تم تسجيل الدخول بنجاح"); }
+    } catch (err) { toast(err.message.includes("invalid-credential") ? "رقم الهاتف أو كلمة المرور خطأ" : err.message, "err"); }
+  });
+  window.handleLogout = async () => { unsubs.forEach(u => u()); unsubs = []; await signOut(auth); toast("تم تسجيل الخروج"); };
+
+  onAuthStateChanged(auth, async (user) => {
+    unsubs.forEach(u => u()); unsubs = [];
+    document.querySelectorAll(".app-screen").forEach(el => el.classList.add("hidden"));
+    document.getElementById("bottomNav").classList.add("hidden");
+    document.getElementById("topRightArea").classList.add("hidden");
+    if (!user) { curUser = null; curProf = null; document.getElementById("authSection").classList.remove("hidden"); return; }
+
+    curUser = user;
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (!snap.exists()) return handleLogout();
+    curProf = { id: snap.id, ...snap.data() };
+    document.getElementById("authSection").classList.add("hidden");
+    document.getElementById("rolePill").textContent = curProf.role === "admin" ? "إدارة" : curProf.role === "captain" ? "كابتن" : "راكب";
+    document.getElementById("topRightArea").classList.remove("hidden");
+    buildNav(curProf.role);
+
+    unsubs.push(onSnapshot(collection(db, "trips"), s => { allTrips = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.departureTime || "").localeCompare(b.departureTime || "")); refreshUI(); }));
+    unsubs.push(onSnapshot(collection(db, "bookings"), s => { allBookings = s.docs.map(d => ({ id: d.id, ...d.data() })); refreshUI(); }));
+    unsubs.push(onSnapshot(doc(db, "users", user.uid), d => { if (d.exists()) { curProf = { id: d.id, ...d.data() }; refreshUI(); } }));
+    if (curProf.role === "admin") unsubs.push(onSnapshot(collection(db, "users"), s => { allUsers = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAdmin(); }));
+  });
+
+  function refreshUI() {
+    if (!curProf) return;
+    if (curProf.role === "customer") {
+      document.getElementById("custProfName").textContent = curProf.name;
+      document.getElementById("custProfPhone").textContent = curProf.phone;
+      window.renderAvailableTrips(); renderMyBookings();
+    } else if (curProf.role === "captain") renderCaptain();
+    else if (curProf.role === "admin") renderAdmin();
+  }
+
+  window.renderAvailableTrips = () => {
+    const f1 = document.getElementById("filterFrom").value, f2 = document.getElementById("filterTo").value;
+    const list = allTrips.filter(t => t.status === "open" && t.availableSeats > 0 && (!f1 || t.fromCity === f1) && (!f2 || t.toCity === f2));
+    document.getElementById("availableTripsList").innerHTML = list.length ? list.map(t => `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-2.5"><div class="flex justify-between items-center"><span class="font-extrabold text-base">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)}</span><span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">${FARE} د.أ</span></div><p class="text-xs text-slate-600 font-bold">🕒 ${fmtDT(t.departureTime)}</p><p class="text-xs text-slate-600">🚘 ${esc(t.captainName)} • ${esc(t.carModel)} (${esc(t.carPlate)})</p><p class="text-xs text-slate-500">📍 ${esc(t.notes)}</p><div class="border-t pt-2.5 flex items-center justify-between"><span class="text-xs font-extrabold ${t.availableSeats === 1 ? 'text-red-600' : 'text-emerald-700'}">متبقي ${t.availableSeats} من ${t.totalSeats} مقاعد</span><button onclick="openBookingModal('${t.id}')" class="bg-emerald-700 active:scale-95 transition text-white text-xs font-extrabold px-5 py-2.5 rounded-2xl shadow">احجز مقعدك</button></div></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات متاحة حالياً.</div>`;
+  };
+  window.openBookingModal = (id) => {
+    selTrip = allTrips.find(t => t.id === id); if (!selTrip) return;
+    document.getElementById("modalTripSummary").innerHTML = `<p class="font-extrabold text-sm">${esc(selTrip.fromCity)} ⬅️ ${esc(selTrip.toCity)}</p><p class="text-slate-600">${fmtDT(selTrip.departureTime)} • الكابتن: ${esc(selTrip.captainName)}</p>`;
+    const sel = document.getElementById("bookingSeats"); sel.innerHTML = "";
+    for (let i = 1; i <= selTrip.availableSeats; i++) sel.innerHTML += `<option value="${i}">${i} ${i === 1 ? "مقعد" : "مقاعد"}</option>`;
+    window.updateBookingTotal();
+    document.getElementById("bookingPickupNote").value = ""; document.getElementById("customerMapSearch").value = "";
+    document.getElementById("bookingModal").classList.remove("hidden");
+    const c = selTrip.startLat ? { lat: selTrip.startLat, lng: selTrip.startLng } : (CITIES[selTrip.fromCity] || CITIES["إربد"]);
+    setTimeout(() => initMap('customer', c.lat, c.lng, 13), 200);
+  };
+  window.closeBookingModal = () => { document.getElementById("bookingModal").classList.add("hidden"); selTrip = null; };
+  window.updateBookingTotal = () => { document.getElementById("bookingTotalPrice").textContent = `${parseInt(document.getElementById("bookingSeats").value || "1", 10) * FARE} د.أ`; };
+  window.confirmBooking = async () => {
+    if (!selTrip) return;
+    const seats = parseInt(document.getElementById("bookingSeats").value, 10), pickupNote = document.getElementById("bookingPickupNote").value.trim();
+    if (!pickupNote) return toast("اكتب وصف مكان ركوبك", "err");
+    const btn = document.getElementById("confirmBookingBtn"); btn.disabled = true;
+    try {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "trips", selTrip.id), snap = await tx.get(ref);
+        if (!snap.exists() || snap.data().status !== "open" || snap.data().availableSeats < seats) throw new Error("المقاعد لم تعد متوفرة");
+        const d = snap.data();
+        tx.update(ref, { availableSeats: d.availableSeats - seats, bookedSeats: (d.bookedSeats || 0) + seats });
+        tx.set(doc(collection(db, "bookings")), { tripId: selTrip.id, route: `${d.fromCity} ⬅️ ${d.toCity}`, departureTime: d.departureTime, captainId: d.captainId, captainName: d.captainName, captainPhone: d.captainPhone, customerId: curUser.uid, customerName: curProf.name, customerPhone: curProf.phone, seats, totalPrice: seats * FARE, pickupNote, pickupLat: custCoords.lat, pickupLng: custCoords.lng, status: "confirmed", createdAt: serverTimestamp() });
+      });
+      toast("تم حجز مقعدك بنجاح 🎉"); window.closeBookingModal(); window.switchTab('custTabBookings');
+    } catch (err) { toast(err.message, "err"); } finally { btn.disabled = false; }
+  };
+  function renderMyBookings() {
+    const list = allBookings.filter(b => b.customerId === curUser.uid);
+    document.getElementById("myBookingsList").innerHTML = list.length ? list.map(b => {
+      const tr = allTrips.find(t => t.id === b.tripId), canC = b.status === "confirmed" && tr && tr.status === "open";
+      const st = b.status === "cancelled" ? `<span class="bg-red-100 text-red-700 text-[11px] px-2.5 py-1 rounded-full font-bold">ملغي</span>` : tr?.status === "completed" ? `<span class="bg-slate-200 text-slate-700 text-[11px] px-2.5 py-1 rounded-full font-bold">مكتملة</span>` : `<span class="bg-emerald-100 text-emerald-700 text-[11px] px-2.5 py-1 rounded-full font-bold">مؤكد</span>`;
+      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-2"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(b.route)}</span>${st}</div><p class="text-xs text-slate-600">🕒 ${fmtDT(b.departureTime)} • ${b.seats} مقعد • <b class="text-emerald-700">${b.totalPrice} د.أ</b></p><p class="text-xs text-slate-600">🚘 ${esc(b.captainName)} (${esc(b.captainPhone)})</p><p class="text-xs text-slate-500">📍 ${esc(b.pickupNote)}</p><div class="flex gap-2 pt-2 border-t"><a href="tel:${b.captainPhone}" class="flex-1 text-center text-xs bg-slate-900 text-white py-2 rounded-xl font-bold">📞 اتصال</a><a href="${waLink(b.captainPhone)}" target="_blank" class="flex-1 text-center text-xs bg-emerald-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a>${canC ? `<button onclick="cancelBooking('${b.id}','${b.tripId}',${b.seats})" class="text-xs bg-red-100 text-red-700 px-3 py-2 rounded-xl font-bold">إلغاء</button>` : ""}</div></div>`;
+    }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد حجوزات بعد.</div>`;
+  }
+  window.cancelBooking = async (bid, tid, seats) => {
+    if (!confirm("إلغاء هذا الحجز؟")) return;
+    try {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "trips", tid), snap = await tx.get(ref);
+        if (snap.exists() && snap.data().status === "open") tx.update(ref, { availableSeats: snap.data().availableSeats + seats, bookedSeats: Math.max(0, (snap.data().bookedSeats || seats) - seats) });
+        tx.update(doc(db, "bookings", bid), { status: "cancelled" });
+      });
+      toast("تم إلغاء الحجز");
+    } catch (err) { toast(err.message, "err"); }
+  };
+
+  function renderCaptain() {
+    const ok = !!curProf.approved;
+    document.getElementById("capProfName").textContent = curProf.name;
+    document.getElementById("capProfCar").textContent = `${curProf.carModel} • ${curProf.carPlate}`;
+    const b = document.getElementById("capStatusBadge");
+    b.textContent = ok ? "✅ مفعّل" : "⏳ قيد المراجعة";
+    b.className = `text-xs font-bold px-3 py-1 rounded-full ${ok ? "bg-emerald-600" : "bg-amber-600"}`;
+    document.getElementById("capTripsCount").textContent = curProf.completedTrips || 0;
+    document.getElementById("capCommissionDue").textContent = `${curProf.commissionDue || 0} د.أ`;
+    document.getElementById("capPendingBanner").classList.toggle("hidden", ok);
+    document.getElementById("capAddBlocked").classList.toggle("hidden", ok);
+    document.getElementById("capAddCard").classList.toggle("hidden", !ok);
+
+    const list = allTrips.filter(t => t.captainId === curUser.uid);
+    document.getElementById("captainTripsList").innerHTML = list.length ? list.map(t => {
+      const ps = allBookings.filter(b => b.tripId === t.id && b.status === "confirmed");
+      const st = t.status === "open" ? "مفتوحة" : t.status === "in_progress" ? "جارية" : "مكتملة";
+      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-3"><div class="flex justify-between items-center border-b pb-2"><div><span class="font-extrabold text-sm">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)}</span><p class="text-[11px] text-slate-500">🕒 ${fmtDT(t.departureTime)} • محجوز ${t.bookedSeats || 0}/${t.totalSeats}</p></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${t.status === 'completed' ? 'bg-slate-200' : 'bg-emerald-100 text-emerald-800'}">${st}</span></div><div class="space-y-2">${ps.length ? ps.map(p => `<div class="bg-slate-50 p-3 rounded-2xl border text-xs space-y-2"><div class="flex justify-between font-bold"><span>👤 ${esc(p.customerName)} (${p.seats} مقعد)</span><span class="text-emerald-700">${p.totalPrice} د.أ</span></div><p class="text-slate-600">📍 ${esc(p.pickupNote)}</p><div class="grid grid-cols-3 gap-1.5"><a href="tel:${p.customerPhone}" class="text-center bg-slate-900 text-white py-2 rounded-xl font-bold">📞 اتصال</a><a href="${waLink(p.customerPhone)}" target="_blank" class="text-center bg-emerald-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a><a href="https://www.google.com/maps/dir/?api=1&destination=${p.pickupLat},${p.pickupLng}" target="_blank" class="text-center bg-blue-600 text-white py-2 rounded-xl font-bold">🗺️ الموقع</a></div></div>`).join("") : `<p class="text-xs text-slate-400">بانتظار حجز الركاب...</p>`}</div>${t.status !== "completed" ? `<div class="flex gap-2 pt-1">${t.status === "open" ? `<button onclick="updateTripStatus('${t.id}','in_progress')" class="flex-1 bg-amber-500 text-white text-xs font-extrabold py-2.5 rounded-2xl">🚀 انطلاق</button>` : ""}<button onclick="completeTrip('${t.id}')" class="flex-1 bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-2xl">✅ إنهاء (1 د.أ)</button></div>` : `<p class="text-xs text-emerald-700 font-bold">✓ تم قيد 1 دينار عمولة عن هذه الرحلة.</p>`}</div>`;
+    }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لم تنشر رحلات بعد. اضغط ➕ بالأسفل.</div>`;
+  }
+  document.getElementById("createTripForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fromCity = document.getElementById("tripFrom").value, toCity = document.getElementById("tripTo").value;
+    const totalSeats = parseInt(document.getElementById("tripSeats").value, 10), departureTime = document.getElementById("tripTime").value, notes = document.getElementById("tripNotes").value.trim();
+    if (fromCity === toCity) return toast("اختر محافظتين مختلفتين!", "err");
+    try {
+      await addDoc(collection(db, "trips"), { captainId: curUser.uid, captainName: curProf.name, captainPhone: curProf.phone, carModel: curProf.carModel, carPlate: curProf.carPlate, fromCity, toCity, totalSeats, availableSeats: totalSeats, bookedSeats: 0, farePerSeat: FARE, commissionAmount: COMM, departureTime, notes, startLat: capCoords.lat, startLng: capCoords.lng, status: "open", createdAt: serverTimestamp() });
+      document.getElementById("createTripForm").reset(); toast("تم نشر الرحلة 🚗"); window.switchTab("capTabTrips");
+    } catch (err) { toast(err.message, "err"); }
+  });
+  window.updateTripStatus = async (id, status) => { await updateDoc(doc(db, "trips", id), { status }); toast("تم تحديث الحالة"); };
+  window.completeTrip = async (id) => {
+    if (!confirm("تأكيد إنهاء الرحلة واحتساب 1 دينار عمولة؟")) return;
+    try {
+      await runTransaction(db, async (tx) => {
+        const tr = doc(db, "trips", id), ur = doc(db, "users", curUser.uid);
+        const ts = await tx.get(tr), us = await tx.get(ur);
+        if (ts.data().status === "completed") throw new Error("الرحلة منتهية مسبقاً");
+        tx.update(tr, { status: "completed" });
+        tx.update(ur, { completedTrips: (us.data().completedTrips || 0) + 1, commissionDue: (us.data().commissionDue || 0) + COMM });
+      });
+      toast("تم إنهاء الرحلة وقيد 1 دينار عمولة ✅");
+    } catch (err) { toast(err.message, "err"); }
+  };
+
+  function renderAdmin() {
+    const caps = allUsers.filter(u => u.role === "captain"), custs = allUsers.filter(u => u.role === "customer");
+    document.getElementById("admCompletedTrips").textContent = allTrips.filter(t => t.status === "completed").length;
+    document.getElementById("admUnpaidComm").textContent = `${caps.reduce((s, c) => s + (c.commissionDue || 0), 0)} د.أ`;
+    document.getElementById("admPaidComm").textContent = `${caps.reduce((s, c) => s + (c.paidCommission || 0), 0)} د.أ`;
+    document.getElementById("admUsersCount").textContent = `${caps.length} / ${custs.length}`;
+    document.getElementById("adminCaptainsList").innerHTML = caps.length ? caps.map(c => `<div class="bg-white p-4 rounded-3xl border shadow-sm space-y-2.5 text-xs"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(c.name)}</span><a href="tel:${c.phone}" dir="ltr" class="text-blue-600 font-bold">${esc(c.phone)}</a></div><p class="text-slate-600">🚘 ${esc(c.carModel)} (${esc(c.carPlate)}) • رحلات: <b>${c.completedTrips || 0}</b></p><p class="font-bold">مستحق: <span class="text-red-600">${c.commissionDue || 0} د.أ</span> • محصّل: <span class="text-emerald-700">${c.paidCommission || 0} د.أ</span></p><div class="flex gap-2 pt-1"><button onclick="toggleCaptainApproval('${c.id}',${!c.approved})" class="flex-1 py-2.5 rounded-2xl font-extrabold text-white ${c.approved ? 'bg-amber-600' : 'bg-emerald-700'}">${c.approved ? "إيقاف مؤقت" : "✅ تفعيل الكابتن"}</button>${(c.commissionDue || 0) > 0 ? `<button onclick="settleCaptainCommission('${c.id}',${c.commissionDue},${c.paidCommission || 0})" class="flex-1 py-2.5 rounded-2xl font-extrabold bg-slate-900 text-white">💰 تحصيل (${c.commissionDue} د.أ)</button>` : ""}</div></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا يوجد كباتن مسجلون بعد.</div>`;
+    document.getElementById("adminTripsList").innerHTML = allTrips.length ? allTrips.map(t => `<div class="bg-white p-3.5 rounded-3xl border shadow-sm flex justify-between items-center text-xs"><div><p class="font-extrabold text-sm">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)} (${t.bookedSeats || 0}/${t.totalSeats})</p><p class="text-slate-500">${esc(t.captainName)} • ${t.status} • ${fmtDT(t.departureTime)}</p></div><button onclick="deleteTripAdmin('${t.id}')" class="bg-red-100 text-red-700 px-3 py-2 rounded-xl font-bold">حذف</button></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات حالياً.</div>`;
+  }
+  window.toggleCaptainApproval = async (id, ok) => { await updateDoc(doc(db, "users", id), { approved: ok }); toast(ok ? "تم تفعيل الكابتن ✅" : "تم إيقاف الكابتن"); };
+  window.settleCaptainCommission = async (id, due, paid) => { if (!confirm(`تأكيد استلام ${due} دينار وتصفير الرصيد؟`)) return; await updateDoc(doc(db, "users", id), { commissionDue: 0, paidCommission: paid + due }); toast("تم تصفير العمولة 💰"); };
+  window.deleteTripAdmin = async (id) => { if (!confirm("حذف الرحلة نهائياً؟")) return; await deleteDoc(doc(db, "trips", id)); toast("تم الحذف"); };
+</script>
+</body>
+  </html>
