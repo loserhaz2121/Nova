@@ -2,39 +2,33 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Nova نوفا</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <meta name="theme-color" content="#007A3D" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="config.js"></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    body { font-family: 'Cairo', sans-serif; background: #0f172a; margin: 0; }
-    .android-frame { max-width: 480px; margin: 0 auto; min-height: 100dvh; background: #f1f5f9; position: relative; display: flex; flex-direction: column; }
-    .jo-bar { height: 4px; background: linear-gradient(to left, #000 25%, #CE1126 50%, #007A3D 100%); }
-    .gmap-box { height: 185px; width: 100%; border-radius: 14px; overflow: hidden; background: #e2e8f0; border: 1px solid #cbd5e1; }
-    .nav-active { color: #047857 !important; }
-    .nav-active .nav-pill { background: #d1fae5; }
-    .portal-active, .pill-active { background: #047857 !important; color: #fff !important; border-color: #047857 !important; }
+    *{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    body{font-family:'Cairo',sans-serif;background:#0f172a;margin:0}
+    .frame{max-width:480px;margin:0 auto;min-height:100dvh;background:#f1f5f9;display:flex;flex-direction:column;position:relative}
+    .jo{height:4px;background:linear-gradient(to left,#000 25%,#CE1126 50%,#007A3D 100%)}
+    .gmap{height:175px;width:100%;border-radius:14px;overflow:hidden;background:#e2e8f0;border:1px solid #cbd5e1}
+    .nav-on{color:#047857!important}.nav-on .pill{background:#d1fae5}
+    .p-on{background:#047857!important;color:#fff!important;border-color:#047857!important}
   </style>
 </head>
 <body>
-<div class="android-frame shadow-2xl">
-  <div class="jo-bar sticky top-0 z-50"></div>
-
-  <header class="bg-slate-900 text-white px-4 py-3 sticky top-1 z-40 flex items-center justify-between shadow-md">
+<div class="frame shadow-2xl">
+  <div class="jo sticky top-0 z-50"></div>
+  <header class="bg-slate-900 text-white px-4 py-3 sticky top-1 z-40 flex items-center justify-between shadow">
     <div class="flex items-center gap-2.5">
       <img src="logo.svg" alt="Nova" class="w-10 h-10 rounded-xl shadow" />
-      <div>
-        <h1 id="headerTitle" class="text-base font-extrabold leading-tight">نوفا <span class="text-emerald-400">Nova</span></h1>
-        <p id="headerSub" class="text-[11px] text-slate-300">إربد وقراها • عمّان • الزرقاء • المفرق</p>
-      </div>
+      <div><h1 id="hTitle" class="text-base font-extrabold leading-tight">Nova <span class="text-emerald-400">نوفا</span></h1><p id="hSub" class="text-[11px] text-slate-300">إربد ومجمعاتها • عمّان • الزرقاء • المفرق</p></div>
     </div>
-    <div id="topRightArea" class="hidden"><span id="rolePill" class="text-[11px] font-bold bg-emerald-800/80 border border-emerald-500/40 px-2.5 py-1 rounded-full"></span></div>
+    <span id="rolePill" class="hidden text-[11px] font-bold bg-emerald-800/80 border border-emerald-500/40 px-2.5 py-1 rounded-full"></span>
   </header>
 
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92%] px-5 py-3 rounded-2xl shadow-2xl text-white font-bold text-xs text-center"></div>
@@ -42,230 +36,207 @@
 
   <main class="flex-1 p-3 pb-24">
     <!-- الدخول -->
-    <section id="authSection" class="mt-2 bg-white rounded-3xl shadow-md p-5 border space-y-4">
-      <div class="text-center"><img src="logo.svg" alt="Nova" class="w-16 h-16 mx-auto shadow-lg rounded-2xl" /></div>
-      <div id="portalSwitcher" class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="selectPortal('customer')" id="btnPort_customer" class="portal-active border-2 rounded-2xl py-2 text-center"><div class="text-lg">👤</div><div class="text-xs font-extrabold">العميل</div></button>
-        <button type="button" onclick="selectPortal('captain')" id="btnPort_captain" class="border-2 border-slate-200 text-slate-600 rounded-2xl py-2 text-center"><div class="text-lg">🚘</div><div class="text-xs font-extrabold">الكابتن</div></button>
-        <button type="button" onclick="selectPortal('admin')" id="btnPort_admin" class="border-2 border-slate-200 text-slate-600 rounded-2xl py-2 text-center"><div class="text-lg">🛡️</div><div class="text-xs font-extrabold">الإدارة</div></button>
+    <section id="authSec" class="mt-2 bg-white rounded-3xl shadow-md p-5 border space-y-4">
+      <div class="text-center"><img src="logo.svg" class="w-16 h-16 mx-auto shadow-lg rounded-2xl" /><p class="mt-2 text-lg font-extrabold">Nova <span class="text-emerald-700">نوفا</span></p></div>
+      <div id="pSwitch" class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="selPort('customer')" id="bp_customer" class="p-on border-2 rounded-2xl py-2 text-xs font-extrabold">👤 العميل</button>
+        <button type="button" onclick="selPort('captain')" id="bp_captain" class="border-2 border-slate-200 text-slate-600 rounded-2xl py-2 text-xs font-extrabold">🚘 الكابتن</button>
+        <button type="button" onclick="selPort('admin')" id="bp_admin" class="border-2 border-slate-200 text-slate-600 rounded-2xl py-2 text-xs font-extrabold">🛡️ الإدارة</button>
       </div>
-      <h2 id="authTitle" class="text-center text-lg font-extrabold text-slate-900">دخول الركاب</h2>
+      <h2 id="authTitle" class="text-center text-base font-extrabold text-slate-700">دخول الركاب</h2>
       <form id="authForm" class="space-y-3">
-        <div id="registerFields" class="hidden space-y-3">
-          <input id="regName" type="text" placeholder="الاسم الكامل" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
-          <div id="captainExtraFields" class="hidden grid grid-cols-2 gap-2">
-            <input id="regCarModel" type="text" placeholder="السيارة (سوناتا 2018)" class="w-full bg-slate-50 border rounded-2xl px-3 py-3 text-xs" />
-            <input id="regCarPlate" type="text" placeholder="رقم اللوحة" class="w-full bg-slate-50 border rounded-2xl px-3 py-3 text-xs" />
+        <div id="regBox" class="hidden space-y-3">
+          <input id="rName" type="text" placeholder="الاسم الكامل" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
+          <div id="capRegBox" class="hidden grid grid-cols-2 gap-2">
+            <input id="rCar" type="text" placeholder="نوع السيارة" class="w-full bg-slate-50 border rounded-2xl px-3 py-3 text-xs" />
+            <input id="rPlate" type="text" placeholder="رقم اللوحة" class="w-full bg-slate-50 border rounded-2xl px-3 py-3 text-xs" />
           </div>
         </div>
-        <input id="authPhone" type="tel" required placeholder="رقم الهاتف (079XXXXXXX)" maxlength="10" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm text-left" dir="ltr" />
-        <input id="authPassword" type="password" required minlength="6" placeholder="كلمة المرور (6 خانات فأكثر)" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
-        <button type="submit" id="authSubmitBtn" class="w-full bg-emerald-700 active:scale-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg">دخول</button>
+        <input id="aPhone" type="tel" required placeholder="رقم الهاتف (079XXXXXXX)" maxlength="10" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm text-left" dir="ltr" />
+        <input id="aPass" type="password" required minlength="6" placeholder="كلمة المرور (6 خانات فأكثر)" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
+        <button type="submit" id="aBtn" class="w-full bg-emerald-700 active:scale-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg">دخول</button>
       </form>
-      <button onclick="toggleAuthMode()" id="toggleAuthBtn" class="w-full text-xs text-emerald-700 font-extrabold py-1">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
+      <button onclick="togAuth()" id="togBtn" class="w-full text-xs text-emerald-700 font-extrabold py-1">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
     </section>
 
     <!-- 1. العميل -->
-    <div id="custTabTrips" class="app-screen hidden space-y-3">
-      <div id="custDiscBanner" class="hidden bg-amber-100 border border-amber-300 text-amber-900 px-4 py-2 rounded-2xl text-xs font-extrabold text-center"></div>
-      <button onclick="openInstantModal()" class="w-full bg-gradient-to-l from-emerald-700 to-teal-700 active:scale-95 transition text-white rounded-3xl p-3.5 shadow-md flex items-center justify-between">
-        <div class="text-right"><p class="font-extrabold text-sm">⚡ طلب توصيل فوري الآن</p><p class="text-[11px] text-emerald-100">أرسل موقعك ووصولك ليقبله أقرب كابتن فوراً</p></div>
-        <span class="bg-white/20 px-3 py-1.5 rounded-2xl text-xs font-extrabold">اطلب الآن</span>
+    <div id="cTrips" class="scr hidden space-y-3">
+      <div id="cDisc" class="hidden bg-amber-100 border border-amber-300 text-amber-900 px-3 py-2 rounded-2xl text-xs font-extrabold text-center"></div>
+      <button onclick="openModal('instant')" class="w-full bg-gradient-to-l from-emerald-700 to-teal-700 active:scale-95 text-white rounded-3xl p-3.5 shadow-md flex items-center justify-between">
+        <div class="text-right"><p class="font-extrabold text-sm">⚡ طلب سيارة فوري الآن</p><p class="text-[11px] text-emerald-100">أرسل موقعك ووصولك ليقبله الكابتن فوراً</p></div>
+        <span class="bg-white/20 px-3 py-1.5 rounded-2xl text-xs font-extrabold">اطلب</span>
       </button>
       <div class="bg-white p-2.5 rounded-3xl shadow-sm border grid grid-cols-2 gap-2">
-        <select id="filterFrom" onchange="renderTripsTable()" class="bg-slate-50 border rounded-2xl px-3 py-2 text-xs font-bold"><option value="">من: الكل</option><option value="إربد">من: إربد وقراها</option><option value="عمّان">من: عمّان</option><option value="الزرقاء">من: الزرقاء</option><option value="المفرق">من: المفرق</option></select>
-        <select id="filterTo" onchange="renderTripsTable()" class="bg-slate-50 border rounded-2xl px-3 py-2 text-xs font-bold"><option value="">إلى: الكل</option><option value="إربد">إلى: إربد وقراها</option><option value="عمّان">إلى: عمّان</option><option value="الزرقاء">إلى: الزرقاء</option><option value="المفرق">إلى: المفرق</option></select>
+        <select id="fFrom" onchange="renTable()" class="bg-slate-50 border rounded-2xl px-2 py-2 text-xs font-bold"></select>
+        <select id="fTo" onchange="renTable()" class="bg-slate-50 border rounded-2xl px-2 py-2 text-xs font-bold"></select>
       </div>
       <div class="bg-white rounded-3xl shadow-sm border overflow-hidden">
-        <div class="bg-slate-900 text-white px-4 py-2.5 flex justify-between items-center text-xs font-extrabold"><span>📋 جدول الرحلات المتوفرة</span><span class="text-emerald-400">حجز وقبول فوري</span></div>
+        <div class="bg-slate-900 text-white px-4 py-2.5 flex justify-between text-xs font-extrabold"><span>📋 جدول الرحلات المتوفرة</span><span class="text-emerald-400">حجز فوري</span></div>
         <div class="overflow-x-auto">
           <table class="w-full text-right border-collapse">
-            <thead><tr class="bg-slate-100 text-slate-600 text-[11px] font-extrabold border-b"><th class="py-2 px-2">المسار والكابتن</th><th class="py-2 px-1 text-center">الوقت</th><th class="py-2 px-1 text-center">مقاعد</th><th class="py-2 px-1 text-center">السعر</th><th class="py-2 px-2 text-center">حجز</th></tr></thead>
-            <tbody id="availableTripsTable" class="divide-y divide-slate-100 text-xs"></tbody>
+            <thead><tr class="bg-slate-100 text-slate-600 text-[10px] font-extrabold border-b"><th class="py-2 px-2">المسار والكابتن</th><th class="py-2 px-1 text-center">التحرك</th><th class="py-2 px-1 text-center">مقاعد</th><th class="py-2 px-1 text-center">السعر</th><th class="py-2 px-2 text-center">حجز</th></tr></thead>
+            <tbody id="tBody" class="divide-y divide-slate-100 text-xs"></tbody>
           </table>
         </div>
       </div>
     </div>
-
-    <div id="custTabBookings" class="app-screen hidden space-y-3">
-      <h2 class="text-base font-extrabold px-1">🎫 طلباتي وحجوزاتي</h2>
-      <div id="myBookingsList" class="space-y-3"></div>
-    </div>
-
-    <div id="custTabProfile" class="app-screen hidden space-y-3">
+    <div id="cActive" class="scr hidden space-y-3"><h2 class="text-base font-extrabold px-1">🎫 طلباتي الحالية</h2><div id="cActList" class="space-y-3"></div></div>
+    <div id="cPast" class="scr hidden space-y-3"><h2 class="text-base font-extrabold px-1">📜 رحلاتي السابقة</h2><div id="cPastList" class="space-y-3"></div></div>
+    <div id="cProf" class="scr hidden space-y-3">
       <div class="bg-white rounded-3xl p-5 shadow-sm border text-center space-y-2">
-        <div class="w-14 h-14 bg-emerald-100 text-emerald-800 rounded-full mx-auto flex items-center justify-center text-2xl">👤</div>
-        <h3 id="custProfName" class="text-lg font-extrabold"></h3>
-        <p id="custProfPhone" class="text-sm text-slate-500" dir="ltr"></p>
-        <div id="custPriceCard" class="bg-slate-50 border rounded-2xl p-3 text-right text-[11px] space-y-1"></div>
+        <div class="w-14 h-14 bg-emerald-100 rounded-full mx-auto flex items-center justify-center text-2xl">👤</div>
+        <h3 id="cName" class="text-lg font-extrabold"></h3><p id="cPhone" class="text-sm text-slate-500" dir="ltr"></p>
+        <div id="cPriceInfo" class="bg-slate-50 border rounded-2xl p-3 text-right text-[11px] space-y-1"></div>
       </div>
-      <button onclick="handleLogout()" class="w-full bg-red-600 text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
+      <button onclick="logout()" class="w-full bg-red-600 text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
     </div>
 
     <!-- 2. الكابتن -->
-    <div id="capTabReqs" class="app-screen hidden space-y-3">
-      <div id="capPendingBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-3.5 rounded-3xl text-xs font-bold">⏳ حسابك بانتظار موافقة الإدارة.</div>
-      <div id="capDebtBanner" class="hidden bg-red-50 border border-red-300 text-red-800 p-3.5 rounded-3xl text-xs font-bold">🚫 تم إيقاف حسابك تلقائياً لوصول الرصيد إلى (-2 د.أ أو أقل). يرجى شحن الرصيد عبر الإدارة.</div>
-      <h2 class="text-base font-extrabold px-1">⚡ طلبات الركاب الفورية</h2>
-      <div id="capPendingList" class="space-y-3"></div>
+    <div id="kReqs" class="scr hidden space-y-3">
+      <div id="kPendMsg" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-3 rounded-2xl text-xs font-bold">⏳ حسابك بانتظار موافقة الإدارة.</div>
+      <div id="kDebtMsg" class="hidden bg-red-50 border border-red-300 text-red-800 p-3 rounded-2xl text-xs font-bold">🚫 تم إيقاف حسابك تلقائياً لوصول الرصيد إلى (-2 د.أ أو أقل). يرجى شحن الرصيد عبر الإدارة.</div>
+      <h2 class="text-base font-extrabold px-1">⚡ طلبات الركاب الفورية</h2><div id="kReqList" class="space-y-3"></div>
     </div>
-
-    <div id="capTabTrips" class="app-screen hidden space-y-3">
-      <h2 class="text-base font-extrabold px-1">🚘 رحلاتي ومواقع الركاب</h2>
-      <div id="captainTripsList" class="space-y-3"></div>
+    <div id="kTrips" class="scr hidden space-y-3">
+      <div class="flex gap-2 bg-white p-1.5 rounded-2xl border">
+        <button onclick="setKT('active')" id="bkAct" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white">🚘 الحالية</button>
+        <button onclick="setKT('past')" id="bkPast" class="flex-1 py-2 rounded-xl text-xs font-extrabold text-slate-600">📜 السابقة</button>
+      </div>
+      <div id="kTripList" class="space-y-3"></div>
     </div>
-
-    <div id="capTabAdd" class="app-screen hidden space-y-3">
-      <div id="capAddBlocked" class="hidden bg-red-50 border border-red-300 text-red-800 p-5 rounded-3xl text-center text-sm font-bold"></div>
-      <div id="capAddCard" class="bg-white p-4 rounded-3xl shadow-sm border space-y-3">
+    <div id="kAdd" class="scr hidden space-y-3">
+      <div id="kAddBlk" class="hidden bg-red-50 border border-red-300 text-red-800 p-5 rounded-3xl text-center text-sm font-bold"></div>
+      <div id="kAddBox" class="bg-white p-4 rounded-3xl shadow-sm border space-y-3">
         <h2 class="text-base font-extrabold border-b pb-2">➕ إضافة رحلة للجدول</h2>
-        <form id="createTripForm" class="space-y-3">
+        <form id="tripForm" class="space-y-3">
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[11px] font-bold">من</label><select id="tripFrom" required class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="إربد">إربد وقراها</option><option value="عمّان">عمّان</option><option value="الزرقاء">الزرقاء</option><option value="المفرق">المفرق</option></select></div>
-            <div><label class="text-[11px] font-bold">إلى</label><select id="tripTo" required class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="الزرقاء">الزرقاء</option><option value="عمّان">عمّان</option><option value="إربد">إربد وقراها</option><option value="المفرق">المفرق</option></select></div>
+            <div><label class="text-[11px] font-bold">من</label><select id="tFrom" required class="w-full bg-slate-50 border rounded-2xl px-2 py-2.5 text-xs font-extrabold mt-0.5"></select></div>
+            <div><label class="text-[11px] font-bold">إلى</label><select id="tTo" required class="w-full bg-slate-50 border rounded-2xl px-2 py-2.5 text-xs font-extrabold mt-0.5"></select></div>
+          </div>
+          <div><label class="text-[11px] font-bold">كم حاجتك من الركاب؟ (من 1 إلى 4)</label>
+            <select id="tSeats" required class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-extrabold mt-0.5"><option value="1">1 راكب</option><option value="2">2 ركاب</option><option value="3">3 ركاب</option><option value="4" selected>4 ركاب</option></select>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[11px] font-bold">سعة السيارة</label><select id="tripSeats" required class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="4">4 ركاب</option><option value="3">3 ركاب</option></select></div>
-            <div><label class="text-[11px] font-bold">موعد الانطلاق</label><input id="tripTime" type="datetime-local" required class="w-full bg-slate-50 border rounded-2xl px-2 py-2.5 text-xs font-bold mt-0.5" /></div>
+            <div><label class="text-[11px] font-bold">تاريخ التحرك</label><input id="tDate" type="date" required class="w-full bg-slate-50 border rounded-2xl px-2 py-2.5 text-xs font-bold mt-0.5" /></div>
+            <div><label class="text-[11px] font-bold">ساعة التحرك</label><input id="tHour" type="time" required class="w-full bg-slate-50 border rounded-2xl px-2 py-2.5 text-xs font-bold mt-0.5" /></div>
           </div>
-          <input id="tripNotes" type="text" placeholder="ملاحظة اختيارية (مثال: مكيف شغال)" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
+          <input id="tNote" type="text" placeholder="ملاحظة اختيارية (مثال: مكيف شغال)" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
           <button type="submit" class="w-full bg-emerald-700 active:scale-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg">نشر الرحلة في الجدول</button>
         </form>
       </div>
     </div>
-
-    <div id="capTabWallet" class="app-screen hidden space-y-3">
+    <div id="kWal" class="scr hidden space-y-3">
       <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-3">
-        <div class="flex justify-between items-center"><div><p id="capProfName" class="font-extrabold"></p><p id="capProfCar" class="text-xs text-slate-300"></p></div><span id="capStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full"></span></div>
+        <div class="flex justify-between items-center"><div><p id="kName" class="font-extrabold"></p><p id="kCar" class="text-xs text-slate-300"></p></div><span id="kSt" class="text-xs font-bold px-3 py-1 rounded-full"></span></div>
         <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-700 text-center">
-          <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">رحلات مكتملة</p><p id="capTripsCount" class="text-2xl font-extrabold text-emerald-400">0</p></div>
-          <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">رصيد المحفظة</p><p id="capWalletBalance" class="text-2xl font-extrabold" dir="ltr">0 د.أ</p></div>
+          <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">رحلات مكتملة</p><p id="kCnt" class="text-2xl font-extrabold text-emerald-400">0</p></div>
+          <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">رصيد المحفظة</p><p id="kBal" class="text-2xl font-extrabold" dir="ltr">0 د.أ</p></div>
         </div>
-        <p class="text-[11px] text-center text-slate-400">يتوقف الحساب تلقائياً عند وصول الرصيد إلى (-2 د.أ)</p>
+        <p class="text-[11px] text-center text-slate-400">يتوقف الحساب تلقائياً عند (-2 د.أ)</p>
       </div>
-      <button onclick="handleLogout()" class="w-full bg-red-600 text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
+      <button onclick="logout()" class="w-full bg-red-600 text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
     </div>
 
     <!-- 3. الإدارة -->
-    <div id="admTabStats" class="app-screen hidden space-y-3">
-      <div class="grid grid-cols-2 gap-3">
-        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">رحلات مكتملة</p><p id="admCompletedTrips" class="text-3xl font-extrabold text-emerald-700">0</p></div>
-        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">ذمم الكباتن</p><p id="admUnpaidComm" class="text-3xl font-extrabold text-red-600">0 د.أ</p></div>
-        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">إجمالي التحصيل</p><p id="admPaidComm" class="text-3xl font-extrabold text-amber-600">0 د.أ</p></div>
-        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">الكباتن / الركاب</p><p id="admUsersCount" class="text-2xl font-extrabold text-slate-800">0 / 0</p></div>
+    <div id="aStats" class="scr hidden space-y-3">
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="bg-white p-4 rounded-3xl border"><p class="text-xs text-slate-500 font-bold">رحلات مكتملة</p><p id="aDone" class="text-3xl font-extrabold text-emerald-700">0</p></div>
+        <div class="bg-white p-4 rounded-3xl border"><p class="text-xs text-slate-500 font-bold">ذمم الكباتن</p><p id="aDue" class="text-3xl font-extrabold text-red-600">0 د.أ</p></div>
+        <div class="bg-white p-4 rounded-3xl border"><p class="text-xs text-slate-500 font-bold">التحصيل</p><p id="aPaid" class="text-3xl font-extrabold text-amber-600">0 د.أ</p></div>
+        <div class="bg-white p-4 rounded-3xl border"><p class="text-xs text-slate-500 font-bold">كباتن / ركاب</p><p id="aUsr" class="text-2xl font-extrabold">0 / 0</p></div>
       </div>
-      <button onclick="handleLogout()" class="w-full bg-red-600 text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
+      <button onclick="logout()" class="w-full bg-red-600 text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
     </div>
-
-    <div id="admTabCaptains" class="app-screen hidden space-y-3">
-      <h2 class="text-base font-extrabold px-1">👮 الكباتن والأرصدة</h2>
-      <div id="adminCaptainsList" class="space-y-3"></div>
-    </div>
-
-    <div id="admTabTrips" class="app-screen hidden space-y-3">
-      <h2 class="text-base font-extrabold px-1">🗺️ كافة الرحلات</h2>
-      <div id="adminTripsList" class="space-y-3"></div>
-    </div>
-
-    <div id="admTabPricing" class="app-screen hidden space-y-3">
-      <div class="bg-white p-4 rounded-3xl shadow-sm border space-y-3">
-        <h2 class="text-base font-extrabold border-b pb-2">💲 تعديل التسعيرة (ذهاب وإياب)</h2>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div><label class="font-bold text-slate-600">إربد المدينة ↔️ عمّان</label><input id="pr_irbid_amman" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          <div><label class="font-bold text-slate-600">قرى إربد ↔️ عمّان</label><input id="pr_villages_amman" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          <div><label class="font-bold text-slate-600">إربد المدينة ↔️ الزرقاء</label><input id="pr_irbid_zarqa" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          <div><label class="font-bold text-slate-600">قرى إربد ↔️ الزرقاء</label><input id="pr_villages_zarqa" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          <div><label class="font-bold text-slate-600">إربد المدينة ↔️ المفرق</label><input id="pr_irbid_mafraq" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          <div><label class="font-bold text-slate-600">قرى إربد ↔️ المفرق</label><input id="pr_villages_mafraq" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          <div><label class="font-bold text-slate-600">عمّان ↔️ الزرقاء</label><input id="pr_amman_zarqa" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          <div><label class="font-bold text-slate-600">عمّان ↔️ المفرق</label><input id="pr_amman_mafraq" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          <div class="col-span-2"><label class="font-bold text-slate-600">الزرقاء ↔️ المفرق</label><input id="pr_zarqa_mafraq" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
+    <div id="aCaps" class="scr hidden space-y-3"><h2 class="text-base font-extrabold px-1">👮 الكباتن والأرصدة</h2><div id="aCapList" class="space-y-3"></div></div>
+    <div id="aTrips" class="scr hidden space-y-3"><h2 class="text-base font-extrabold px-1">🗺️ كافة الرحلات</h2><div id="aTripList" class="space-y-3"></div></div>
+    <div id="aPrice" class="scr hidden space-y-3">
+      <div class="bg-white p-4 rounded-3xl border space-y-3 text-xs">
+        <h2 class="text-base font-extrabold border-b pb-2">💲 التسعيرة والخصومات (بالاتجاهين)</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="font-bold">إربد ومجمعاتها ↔️ عمّان</label><input id="p_irbid_amman" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
+          <div><label class="font-bold">قرى إربد ↔️ عمّان</label><input id="p_villages_amman" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
+          <div><label class="font-bold">إربد ومجمعاتها ↔️ الزرقاء</label><input id="p_irbid_zarqa" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
+          <div><label class="font-bold">قرى إربد ↔️ الزرقاء</label><input id="p_villages_zarqa" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
+          <div><label class="font-bold">إربد ومجمعاتها ↔️ المفرق</label><input id="p_irbid_mafraq" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
+          <div><label class="font-bold">قرى إربد ↔️ المفرق</label><input id="p_villages_mafraq" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
+          <div><label class="font-bold">عمّان ↔️ الزرقاء</label><input id="p_amman_zarqa" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
+          <div><label class="font-bold">عمّان ↔️ المفرق</label><input id="p_amman_mafraq" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
+          <div class="col-span-2"><label class="font-bold">الزرقاء ↔️ المفرق</label><input id="p_zarqa_mafraq" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-2 py-2 font-extrabold mt-0.5" /></div>
         </div>
-        <h3 class="text-sm font-extrabold border-t pt-2">🏷️ الخصومات والكوبونات</h3>
-        <div class="space-y-2 text-xs">
-          <label class="flex items-center gap-2 font-extrabold bg-amber-50 p-2.5 rounded-xl border border-amber-200"><input id="pr_discOn" type="checkbox" class="w-4 h-4 accent-emerald-700" /> تفعيل الخصم العام للجميع</label>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="pr_discType" class="bg-slate-50 border rounded-xl px-2 py-2 font-bold"><option value="fixed">مبلغ ثابت (د.أ/راكب)</option><option value="percent">نسبة مئوية (%)</option></select>
-            <input id="pr_discVal" type="number" step="0.25" placeholder="قيمة الخصم" class="bg-slate-50 border rounded-xl px-3 py-2 font-extrabold" />
-          </div>
-          <input id="pr_discTitle" type="text" placeholder="عنوان العرض (مثال: خصم طلاب الجامعات)" class="w-full bg-slate-50 border rounded-xl px-3 py-2" />
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="font-bold text-slate-500">كود خصم (اختياري)</label><input id="pr_promoCode" type="text" placeholder="NOVA" class="w-full bg-slate-50 border rounded-xl px-3 py-2 uppercase font-extrabold mt-0.5" dir="ltr" /></div>
-            <div><label class="font-bold text-slate-500">خصم الكود (د.أ/راكب)</label><input id="pr_promoVal" type="number" step="0.25" class="w-full bg-slate-50 border rounded-xl px-3 py-2 font-extrabold mt-0.5" /></div>
-          </div>
+        <label class="flex items-center gap-2 font-extrabold bg-amber-50 p-2 rounded-xl border border-amber-200"><input id="p_discOn" type="checkbox" class="w-4 h-4 accent-emerald-700" /> تفعيل خصم عام للجميع</label>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="p_discType" class="bg-slate-50 border rounded-xl px-2 py-2 font-bold"><option value="fixed">مبلغ ثابت (د.أ)</option><option value="percent">نسبة (%)</option></select>
+          <input id="p_discVal" type="number" step="0.25" placeholder="القيمة" class="bg-slate-50 border rounded-xl px-2 py-2 font-extrabold" />
         </div>
-        <button onclick="saveAdminPricing()" class="w-full bg-emerald-700 active:scale-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg">💾 حفظ التسعيرة والخصومات فوراً</button>
+        <input id="p_discTitle" type="text" placeholder="عنوان العرض" class="w-full bg-slate-50 border rounded-xl px-3 py-2" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="p_promoCode" type="text" placeholder="كود خصم (NOVA)" class="bg-slate-50 border rounded-xl px-2 py-2 uppercase font-extrabold" dir="ltr" />
+          <input id="p_promoVal" type="number" step="0.25" placeholder="خصم الكود د.أ" class="bg-slate-50 border rounded-xl px-2 py-2 font-extrabold" />
+        </div>
+        <button onclick="savePrice()" class="w-full bg-emerald-700 active:scale-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg">💾 حفظ التسعيرة والخصومات</button>
       </div>
     </div>
   </main>
 
-  <nav id="bottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t px-1 py-1.5 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex justify-around items-center"></nav>
+  <nav id="bNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t px-1 py-1.5 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex justify-around"></nav>
 </div>
 
-<!-- نافذة الحجز / الطلب الفوري (خرائط جوجل) -->
-<div id="bookingModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
+<!-- نافذة تأكيد Nova (تمنع ظهور رابط GitHub نهائياً) -->
+<div id="nDlg" class="fixed inset-0 bg-black/60 z-[70] hidden flex items-center justify-center p-5">
+  <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3.5 text-center">
+    <div class="flex items-center justify-center gap-2"><img src="logo.svg" class="w-7 h-7 rounded-lg" /><span class="font-extrabold">Nova نوفا</span></div>
+    <p id="dMsg" class="text-sm font-bold text-slate-700"></p>
+    <input id="dIn" type="number" step="0.5" class="hidden w-full bg-slate-50 border rounded-2xl px-4 py-2.5 text-center font-extrabold" />
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="dlgRes(true)" class="bg-emerald-700 text-white py-2.5 rounded-2xl text-xs font-extrabold">تأكيد</button>
+      <button onclick="dlgRes(false)" class="bg-slate-200 text-slate-700 py-2.5 rounded-2xl text-xs font-extrabold">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الحجز / الطلب الفوري -->
+<div id="bModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
   <div class="bg-white w-full max-w-[480px] rounded-t-3xl p-4 max-h-[93dvh] overflow-y-auto space-y-2.5 shadow-2xl">
     <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div>
-    <div class="flex justify-between items-center"><h3 id="modalHeading" class="text-base font-extrabold">حجز وإرسال الموقع</h3><button onclick="closeBookingModal()" class="w-8 h-8 bg-slate-100 rounded-full font-bold">&times;</button></div>
-    <div id="modalTripSummary" class="bg-slate-50 p-2.5 rounded-2xl text-xs border"></div>
-
-    <div id="instantRouteBox" class="hidden grid grid-cols-2 gap-2">
-      <div><label class="text-[11px] font-bold">من</label><select id="instFrom" onchange="recalcModalPrice()" class="w-full bg-slate-50 border rounded-xl px-2 py-2 text-xs font-extrabold mt-0.5"><option value="irbid">إربد (المدينة)</option><option value="villages">قرى إربد المحيطة</option><option value="amman">عمّان</option><option value="zarqa">الزرقاء</option><option value="mafraq">المفرق</option></select></div>
-      <div><label class="text-[11px] font-bold">إلى</label><select id="instTo" onchange="recalcModalPrice()" class="w-full bg-slate-50 border rounded-xl px-2 py-2 text-xs font-extrabold mt-0.5"><option value="zarqa">الزرقاء</option><option value="amman">عمّان</option><option value="mafraq">المفرق</option><option value="irbid">إربد (المدينة)</option><option value="villages">قرى إربد المحيطة</option></select></div>
+    <div class="flex justify-between items-center"><h3 id="mHead" class="text-base font-extrabold">حجز وإرسال الموقع</h3><button onclick="closeModal()" class="w-8 h-8 bg-slate-100 rounded-full font-bold">&times;</button></div>
+    <div id="mSum" class="bg-slate-50 p-2.5 rounded-2xl text-xs border"></div>
+    <div id="mInst" class="hidden grid grid-cols-2 gap-2">
+      <div><label class="text-[11px] font-bold">من</label><select id="iFrom" onchange="calcM()" class="w-full bg-slate-50 border rounded-xl px-2 py-2 text-xs font-extrabold mt-0.5"></select></div>
+      <div><label class="text-[11px] font-bold">إلى</label><select id="iTo" onchange="calcM()" class="w-full bg-slate-50 border rounded-xl px-2 py-2 text-xs font-extrabold mt-0.5"></select></div>
     </div>
-
-    <div id="irbidChoiceBox" class="hidden space-y-1">
-      <p class="text-[11px] font-extrabold text-slate-600">حدد موقعك في إربد لحساب السعر الدقيق:</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="setIrbidType('irbid')" id="btnIrbidCity" class="pill-active border-2 rounded-xl py-2 text-xs font-extrabold">🏙️ إربد (المدينة)</button>
-        <button type="button" onclick="setIrbidType('villages')" id="btnIrbidVill" class="border-2 border-slate-200 rounded-xl py-2 text-xs font-extrabold text-slate-600">🏡 قرى إربد المحيطة</button>
-      </div>
-    </div>
-
     <div class="grid grid-cols-2 gap-2">
-      <div><label class="text-[11px] font-bold">عدد المقاعد</label><select id="bookingSeats" onchange="recalcModalPrice()" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-sm font-bold mt-0.5"></select></div>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2 flex flex-col justify-center items-center"><span class="text-[10px] text-emerald-700 font-bold">الإجمالي</span><div id="bookingTotalPrice" class="text-lg font-extrabold text-emerald-800">0 د.أ</div></div>
+      <div><label class="text-[11px] font-bold">عدد المقاعد</label><select id="bSeats" onchange="calcM()" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-sm font-bold mt-0.5"></select></div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2 flex flex-col justify-center items-center"><span class="text-[10px] text-emerald-700 font-bold">الإجمالي</span><div id="bTot" class="text-lg font-extrabold text-emerald-800">0 د.أ</div></div>
     </div>
-
-    <div class="flex gap-1.5">
-      <input id="bookingPromo" type="text" placeholder="لديك كود خصم؟ اكتبه هنا" class="flex-1 bg-slate-50 border rounded-xl px-3 py-1.5 text-xs uppercase" />
-      <button type="button" onclick="recalcModalPrice(true)" class="bg-amber-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">تطبيق</button>
-    </div>
-
+    <div class="flex gap-1.5"><input id="bPromo" type="text" placeholder="كود خصم (اختياري)" class="flex-1 bg-slate-50 border rounded-xl px-3 py-1.5 text-xs uppercase" /><button type="button" onclick="calcM(true)" class="bg-amber-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">تطبيق</button></div>
     <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-2.5 space-y-1.5">
-      <div class="flex justify-between items-center"><span class="text-xs font-extrabold text-sky-900">📍 مكان الانطلاق (موقعك)</span><button type="button" onclick="sendMyPickupGPS()" class="text-[11px] bg-sky-700 text-white px-2.5 py-1 rounded-xl font-extrabold">📡 إرسال موقعي GPS</button></div>
-      <div class="flex gap-1.5"><input id="bookingPickupNote" type="text" placeholder="اسم موقعك أو رابط من خرائط جوجل" class="flex-1 bg-white border rounded-xl px-3 py-1.5 text-xs" /><button type="button" onclick="searchLocation('pickup')" class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">بحث</button></div>
-      <p id="pickupStatusText" class="text-[10px] text-sky-800 font-bold"></p>
+      <div class="flex justify-between items-center"><span class="text-xs font-extrabold text-sky-900">📍 مكان الانطلاق</span><button type="button" onclick="myGPS()" class="text-[11px] bg-sky-700 text-white px-2.5 py-1 rounded-xl font-extrabold">📡 موقعي GPS</button></div>
+      <div class="flex gap-1.5"><input id="pNote" type="text" placeholder="اسم موقعك أو رابط خرائط جوجل" class="flex-1 bg-white border rounded-xl px-3 py-1.5 text-xs" /><button type="button" onclick="findLoc('p')" class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">بحث</button></div>
+      <p id="pSt" class="text-[10px] text-sky-800 font-bold"></p>
     </div>
-
     <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-2.5 space-y-1.5">
-      <span class="block text-xs font-extrabold text-emerald-900">🏁 مكان الوصول (أين يوصلك الكابتن)</span>
-      <div class="flex gap-1.5"><input id="bookingDropoffNote" type="text" placeholder="مثال: الجامعة الهاشمية / دوار الداخلية" class="flex-1 bg-white border rounded-xl px-3 py-1.5 text-xs" /><button type="button" onclick="searchLocation('dropoff')" class="bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">تحديد</button></div>
-      <p id="dropoffStatusText" class="text-[10px] text-emerald-800 font-bold"></p>
+      <span class="block text-xs font-extrabold text-emerald-900">🏁 مكان الوصول</span>
+      <div class="flex gap-1.5"><input id="dNote" type="text" placeholder="مثال: الجامعة الهاشمية / مجمع الشمال" class="flex-1 bg-white border rounded-xl px-3 py-1.5 text-xs" /><button type="button" onclick="findLoc('d')" class="bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">تحديد</button></div>
+      <p id="dSt" class="text-[10px] text-emerald-800 font-bold"></p>
     </div>
-
     <div class="space-y-1">
-      <div class="flex gap-1.5">
-        <button type="button" onclick="showGMapTab('pickup')" id="gTabPickup" class="flex-1 py-1 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white">📍 الانطلاق (Google Maps)</button>
-        <button type="button" onclick="showGMapTab('dropoff')" id="gTabDropoff" class="flex-1 py-1 rounded-xl text-[11px] font-extrabold bg-slate-200 text-slate-700">🏁 الوصول (Google Maps)</button>
-      </div>
-      <div class="gmap-box"><iframe id="gmapFrame" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="flex gap-1.5"><button type="button" onclick="gTab('p')" id="gtP" class="flex-1 py-1 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white">📍 الانطلاق</button><button type="button" onclick="gTab('d')" id="gtD" class="flex-1 py-1 rounded-xl text-[11px] font-extrabold bg-slate-200 text-slate-700">🏁 الوصول</button></div>
+      <div class="gmap"><iframe id="gFrame" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
     </div>
-
-    <button onclick="confirmBooking()" id="confirmBookingBtn" class="w-full bg-emerald-700 active:scale-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg">🚀 إرسال الطلب الآن للكابتن</button>
+    <button onclick="submitBook()" id="bSub" class="w-full bg-emerald-700 active:scale-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg">✅ تأكيد وحجز السيارة</button>
   </div>
 </div>
 
 <!-- شاشات مكالمة النت -->
-<div id="incomingCallUI" class="fixed inset-0 bg-slate-900/95 z-50 hidden flex flex-col items-center justify-center p-6 text-white text-center space-y-6">
+<div id="incCall" class="fixed inset-0 bg-slate-900/95 z-50 hidden flex flex-col items-center justify-center p-6 text-white text-center space-y-6">
   <div class="w-24 h-24 rounded-full bg-emerald-600/30 border-4 border-emerald-400 flex items-center justify-center text-4xl animate-pulse">📞</div>
-  <div><p class="text-xs text-emerald-300 font-bold">مكالمة نت عبر نوفا</p><h3 id="incCallerName" class="text-2xl font-extrabold mt-1"></h3></div>
-  <div class="flex gap-6"><button onclick="answerVoiceCall()" class="w-20 h-20 rounded-full bg-emerald-600 font-extrabold text-sm">✅ رد</button><button onclick="rejectVoiceCall()" class="w-20 h-20 rounded-full bg-red-600 font-extrabold text-sm">❌ رفض</button></div>
+  <div><p class="text-xs text-emerald-300 font-bold">مكالمة نت — Nova</p><h3 id="incName" class="text-2xl font-extrabold mt-1"></h3></div>
+  <div class="flex gap-6"><button onclick="ansCall()" class="w-20 h-20 rounded-full bg-emerald-600 font-extrabold text-sm">✅ رد</button><button onclick="rejCall()" class="w-20 h-20 rounded-full bg-red-600 font-extrabold text-sm">❌ رفض</button></div>
 </div>
-<div id="activeCallUI" class="fixed inset-0 bg-slate-900/95 z-50 hidden flex flex-col items-center justify-center p-6 text-white text-center space-y-6">
+<div id="actCall" class="fixed inset-0 bg-slate-900/95 z-50 hidden flex flex-col items-center justify-center p-6 text-white text-center space-y-6">
   <div class="w-24 h-24 rounded-full bg-emerald-700 flex items-center justify-center text-4xl">🎙️</div>
-  <div><h3 id="actPeerName" class="text-2xl font-extrabold"></h3><p id="actCallStatus" class="text-sm text-emerald-400 font-bold mt-1">جاري الاتصال...</p></div>
-  <div class="flex gap-6"><button onclick="toggleMuteCall()" id="muteBtn" class="w-16 h-16 rounded-full bg-slate-700 font-bold text-xs">🔇 كتم</button><button onclick="endVoiceCall()" class="w-16 h-16 rounded-full bg-red-600 font-extrabold text-xs">إنهاء</button></div>
+  <div><h3 id="actName" class="text-2xl font-extrabold"></h3><p id="actSt" class="text-sm text-emerald-400 font-bold mt-1">جاري الاتصال...</p></div>
+  <div class="flex gap-6"><button onclick="muteCall()" id="mBtn" class="w-16 h-16 rounded-full bg-slate-700 font-bold text-xs">🔇 كتم</button><button onclick="endCall()" class="w-16 h-16 rounded-full bg-red-600 font-extrabold text-xs">إنهاء</button></div>
 </div>
 
 <script type="module">
@@ -273,529 +244,425 @@
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-  if (typeof firebaseConfig === "undefined") alert("⚠️ تأكد من وجود ملف config.js الصحيح على GitHub!");
+  const PLACES = [
+    { id:"irbid", n:"إربد", g:"إربد", t:"irbid" },
+    { id:"amman_new", n:"مجمع عمّان الجديد", g:"إربد", t:"irbid" },
+    { id:"amman_old", n:"مجمع عمّان القديم", g:"إربد", t:"irbid" },
+    { id:"agwar_new", n:"مجمع الأغوار الجديد", g:"إربد", t:"irbid" },
+    { id:"agwar_old", n:"مجمع الأغوار القديم", g:"إربد", t:"irbid" },
+    { id:"villages", n:"قرى إربد المحيطة", g:"إربد", t:"villages" },
+    { id:"amman", n:"عمّان", g:"عمّان", t:"amman" },
+    { id:"zarqa", n:"الزرقاء", g:"الزرقاء", t:"zarqa" },
+    { id:"mafraq", n:"المفرق", g:"المفرق", t:"mafraq" }
+  ];
+  const P = Object.fromEntries(PLACES.map(x => [x.id, x]));
+  const PBYNAME = Object.fromEntries(PLACES.map(x => [x.n, x]));
+  const pInfo = idOrName => P[idOrName] || PBYNAME[idOrName] || P.irbid;
+  const optsHtml = (allTxt) => (allTxt ? `<option value="">${allTxt}</option>` : "") + PLACES.map(x => `<option value="${x.id}">${x.n}</option>`).join("");
+  ["fFrom","fTo","tFrom","tTo","iFrom","iTo"].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = optsHtml(id==="fFrom" ? "من: الكل" : id==="fTo" ? "إلى: الكل" : "");
+  });
+  document.getElementById("tFrom").value = "amman_new"; document.getElementById("tTo").value = "zarqa";
+  document.getElementById("iFrom").value = "irbid"; document.getElementById("iTo").value = "zarqa";
+
+  // نافذة تأكيد وإدخال Nova بدون رابط GitHub
+  let dlgCb = null;
+  function novaAsk(msg, withInput = false, defVal = "") {
+    return new Promise(res => {
+      dlgCb = res; document.getElementById("dMsg").textContent = msg;
+      const inp = document.getElementById("dIn"); inp.classList.toggle("hidden", !withInput); inp.value = defVal;
+      document.getElementById("nDlg").classList.remove("hidden");
+    });
+  }
+  window.dlgRes = (ok) => {
+    document.getElementById("nDlg").classList.add("hidden");
+    if (!dlgCb) return;
+    const inp = document.getElementById("dIn"), cb = dlgCb; dlgCb = null;
+    cb(ok ? (inp.classList.contains("hidden") ? true : inp.value) : false);
+  };
+
+  if (typeof firebaseConfig === "undefined") toast("ملف config.js غير موجود!", "err");
   const ADMIN_EMAIL = "0799033446@nova-jo.app", DEDUCT = 1, STOP_BAL = -2;
   const STUN = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
-  const ZLABEL = { irbid:"إربد (المدينة)", villages:"قرى إربد", amman:"عمّان", zarqa:"الزرقاء", mafraq:"المفرق" };
-  const ZGOV = { irbid:"إربد", villages:"إربد", amman:"عمّان", zarqa:"الزرقاء", mafraq:"المفرق" };
-  const GOV_Z = { "إربد":"irbid", "عمّان":"amman", "الزرقاء":"zarqa", "المفرق":"mafraq" };
-
-  let pricing = { irbid_amman:5, villages_amman:5, irbid_zarqa:3, villages_zarqa:3.5, irbid_mafraq:2.5, villages_mafraq:3, amman_zarqa:2.5, amman_mafraq:4, zarqa_mafraq:3, discOn:false, discType:"fixed", discVal:0.5, discTitle:"عرض خاص", promoCode:"", promoVal:0.5 };
+  let PR = { irbid_amman:5, villages_amman:5, irbid_zarqa:3, villages_zarqa:3.5, irbid_mafraq:2.5, villages_mafraq:3, amman_zarqa:2.5, amman_mafraq:4, zarqa_mafraq:3, discOn:false, discType:"fixed", discVal:0.5, discTitle:"", promoCode:"", promoVal:0.5 };
 
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
-  const urlApp = new URLSearchParams(location.search).get("app");
-  const lockedPortal = ["customer", "captain", "admin"].includes(urlApp) ? urlApp : null;
-
-  let selectedPortal = lockedPortal || "customer", isReg = false, curUser = null, curProf = null;
-  let allTrips = [], allBookings = [], allUsers = [], unsubs = [], lastPendCount = 0, ignoredInst = new Set();
-  let modalMode = "trip", selTrip = null, irbidType = "irbid";
-  let pickupLoc = { lat:null, lng:null, q:"" }, dropoffLoc = { lat:null, lng:null, q:"" };
-  let pc = null, localStream = null, activeCallId = null, incomingCall = null, callUnsubs = [], callTimer = null, callSecs = 0, isMuted = false, pendingIce = [];
+  const urlApp = new URLSearchParams(location.search).get("app"), locked = ["customer","captain","admin"].includes(urlApp) ? urlApp : null;
+  let port = locked || "customer", isReg = false, uCur = null, uProf = null, trips = [], books = [], users = [], unsubs = [], lastP = 0, skipIds = new Set(), kFilt = "active";
+  let mMode = "trip", sTrip = null, pLoc = { lat:null, lng:null, q:"" }, dLoc = { lat:null, lng:null, q:"" };
+  let pc = null, lStr = null, aCallId = null, iCall = null, cUns = [], cTmr = null, cSec = 0, muted = false, iceQ = [];
 
   const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-  const waLink = p => `https://wa.me/962${p.replace(/\D/g, "").substring(1)}`;
-  const getBal = u => typeof u?.walletBalance === "number" ? u.walletBalance : -(u?.commissionDue || 0);
-  const fmtT = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleTimeString("ar-JO", { hour:"numeric", minute:"2-digit" }); };
-  const fmtD = s => { const d = new Date(s); return isNaN(d) ? "" : `${d.getDate()}/${d.getMonth()+1}`; };
-  const fmtDT = s => { const d = new Date(s); return isNaN(d) ? (s || "فوري الآن") : d.toLocaleString("ar-JO", { dateStyle:"short", timeStyle:"short" }); };
+  const wa = p => `https://wa.me/962${(p||"").replace(/\D/g,"").substring(1)}`;
+  const balOf = u => typeof u?.walletBalance === "number" ? u.walletBalance : -(u?.commissionDue || 0);
+  const fT = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleTimeString("ar-JO", { hour:"numeric", minute:"2-digit" }); };
+  const fD = s => { const d = new Date(s); return isNaN(d) ? "" : `${d.getDate()}/${d.getMonth()+1}`; };
+  const fDT = s => { const d = new Date(s); return isNaN(d) ? (s||"فوري") : d.toLocaleString("ar-JO", { dateStyle:"short", timeStyle:"short" }); };
 
-  function playChime() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.setValueAtTime(880, ctx.currentTime); o.frequency.setValueAtTime(1174, ctx.currentTime + 0.12);
-      g.gain.setValueAtTime(0.18, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.35);
-    } catch {}
-  }
-  function toast(msg, type = "ok") {
-    const el = document.getElementById("toast"); el.textContent = msg;
-    el.className = `fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-[92%] px-5 py-3 rounded-2xl shadow-2xl text-white font-bold text-xs text-center ${type === "err" ? "bg-red-600" : "bg-slate-900"}`;
-    el.classList.remove("hidden"); setTimeout(() => el.classList.add("hidden"), 3500);
-  }
-  function phoneEmail(p) { const c = p.replace(/\D/g, ""); if (!/^07[789]\d{7}$/.test(c)) throw new Error("أدخل رقم هاتف أردني صحيح"); return `${c}@nova-jo.app`; }
+  function chime() { try { const c = new (window.AudioContext||window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(880,c.currentTime); o.frequency.setValueAtTime(1174,c.currentTime+.12); g.gain.setValueAtTime(.18,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+.35); } catch {} }
+  function toast(m, t = "ok") { const e = document.getElementById("toast"); e.textContent = m; e.className = `fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-[92%] px-5 py-3 rounded-2xl shadow-2xl text-white font-bold text-xs text-center ${t==="err"?"bg-red-600":"bg-slate-900"}`; e.classList.remove("hidden"); setTimeout(() => e.classList.add("hidden"), 3500); }
+  function pEmail(p) { const c = p.replace(/\D/g,""); if (!/^07[789]\d{7}$/.test(c)) throw new Error("أدخل رقم هاتف أردني صحيح"); return `${c}@nova-jo.app`; }
 
-  // التسعيرة والخصومات
-  function routeKey(z1, z2) {
-    const m = { amman_irbid:"irbid_amman", amman_villages:"villages_amman", irbid_zarqa:"irbid_zarqa", villages_zarqa:"villages_zarqa", irbid_mafraq:"irbid_mafraq", mafraq_villages:"villages_mafraq", amman_zarqa:"amman_zarqa", amman_mafraq:"amman_mafraq", mafraq_zarqa:"zarqa_mafraq" };
-    return m[[z1, z2].sort().join("_")] || null;
-  }
-  function calcPrice(z1, z2, seats = 1, promo = "") {
-    const key = routeKey(z1, z2), base = key ? Number(pricing[key] ?? 5) : 5;
-    let unit = base;
-    if (pricing.discOn && Number(pricing.discVal) > 0) unit = pricing.discType === "percent" ? unit * (1 - Number(pricing.discVal) / 100) : unit - Number(pricing.discVal);
-    const promoOk = !!(pricing.promoCode && promo.trim().toUpperCase() === pricing.promoCode.trim().toUpperCase() && Number(pricing.promoVal) > 0);
-    if (promoOk) unit -= Number(pricing.promoVal);
-    unit = Math.max(0.5, Math.round(unit * 20) / 20);
-    return { base, unit, total: Math.round(unit * seats * 100) / 100, hasDisc: unit < base, promoOk };
-  }
-  function tripRangeLabel(f, t) {
-    if (f === "إربد" || t === "إربد") {
-      const o = GOV_Z[f === "إربد" ? t : f], p1 = calcPrice("irbid", o, 1).unit, p2 = calcPrice("villages", o, 1).unit;
-      return p1 === p2 ? `${p1} د.أ` : `${p1}-${p2} د.أ`;
-    }
-    return `${calcPrice(GOV_Z[f], GOV_Z[t], 1).unit} د.أ`;
+  function rKey(t1, t2) { const m = { amman_irbid:"irbid_amman", amman_villages:"villages_amman", irbid_zarqa:"irbid_zarqa", villages_zarqa:"villages_zarqa", irbid_mafraq:"irbid_mafraq", mafraq_villages:"villages_mafraq", amman_zarqa:"amman_zarqa", amman_mafraq:"amman_mafraq", mafraq_zarqa:"zarqa_mafraq" }; return m[[t1,t2].sort().join("_")] || null; }
+  function priceOf(id1, id2, seats = 1, promo = "") {
+    const k = rKey(pInfo(id1).t, pInfo(id2).t), base = k ? Number(PR[k] ?? 5) : 5;
+    let u = base;
+    if (PR.discOn && Number(PR.discVal) > 0) u = PR.discType === "percent" ? u*(1-Number(PR.discVal)/100) : u - Number(PR.discVal);
+    const pOk = !!(PR.promoCode && promo.trim().toUpperCase() === PR.promoCode.trim().toUpperCase() && Number(PR.promoVal) > 0);
+    if (pOk) u -= Number(PR.promoVal);
+    u = Math.max(0.5, Math.round(u*20)/20);
+    return { base, u, tot: Math.round(u*seats*100)/100, disc: u < base, pOk };
   }
 
   // خرائط جوجل
-  const setGMap = (q, z = 15) => { document.getElementById("gmapFrame").src = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&hl=ar&z=${z}&output=embed`; };
-  const parseCoords = t => { const m = t.match(/(-?\d{1,2}\.\d{4,})[,\s]+(-?\d{1,3}\.\d{4,})/) || t.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/) || t.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/); return m ? { lat:parseFloat(m[1]), lng:parseFloat(m[2]) } : null; };
-  const navTarget = (lat, lng, note, city) => (lat && lng) ? `${lat},${lng}` : `${note || ""} ${city || ""} الأردن`.trim();
-  const gNavUrl = (lat, lng, note, city) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTarget(lat, lng, note, city))}&travelmode=driving&dir_action=navigate`;
-  const gMultiUrl = arr => arr.length <= 1 ? (arr[0] ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(arr[0])}&travelmode=driving` : "#") : `https://www.google.com/maps/dir/?api=1&waypoints=${arr.slice(0,-1).map(encodeURIComponent).join("%7C")}&destination=${encodeURIComponent(arr[arr.length-1])}&travelmode=driving`;
+  const setGM = (q, z = 15) => { document.getElementById("gFrame").src = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&hl=ar&z=${z}&output=embed`; };
+  const pCoords = t => { const m = t.match(/(-?\d{1,2}\.\d{4,})[,\s]+(-?\d{1,3}\.\d{4,})/) || t.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/) || t.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/); return m ? { lat:parseFloat(m[1]), lng:parseFloat(m[2]) } : null; };
+  const nTgt = (lat, lng, note, city) => (lat && lng) ? `${lat},${lng}` : `${note||""} ${city||""} الأردن`.trim();
+  const gNav = (lat, lng, note, city) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(nTgt(lat,lng,note,city))}&travelmode=driving&dir_action=navigate`;
+  const gMulti = arr => arr.length <= 1 ? (arr[0] ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(arr[0])}&travelmode=driving` : "#") : `https://www.google.com/maps/dir/?api=1&waypoints=${arr.slice(0,-1).map(encodeURIComponent).join("%7C")}&destination=${encodeURIComponent(arr[arr.length-1])}&travelmode=driving`;
 
-  function getModalZones() {
-    if (modalMode === "instant") return [document.getElementById("instFrom").value, document.getElementById("instTo").value];
-    return [selTrip.fromCity === "إربد" ? irbidType : GOV_Z[selTrip.fromCity], selTrip.toCity === "إربد" ? irbidType : GOV_Z[selTrip.toCity]];
-  }
-  window.showGMapTab = (w) => {
-    const isP = w === "pickup", [z1, z2] = getModalZones(), city = ZGOV[isP ? z1 : z2] || "إربد", loc = isP ? pickupLoc : dropoffLoc;
-    document.getElementById("gTabPickup").className = `flex-1 py-1 rounded-xl text-[11px] font-extrabold ${isP ? "bg-slate-900 text-white" : "bg-slate-200 text-slate-700"}`;
-    document.getElementById("gTabDropoff").className = `flex-1 py-1 rounded-xl text-[11px] font-extrabold ${!isP ? "bg-emerald-700 text-white" : "bg-slate-200 text-slate-700"}`;
-    if (loc.lat && loc.lng) setGMap(`${loc.lat},${loc.lng}`, 16);
-    else if (loc.q) setGMap(`${loc.q} ${city} الأردن`, 15);
-    else setGMap(`${city} الأردن`, 13);
+  const mIds = () => mMode === "instant" ? [document.getElementById("iFrom").value, document.getElementById("iTo").value] : [sTrip.fromId || pInfo(sTrip.fromCity).id, sTrip.toId || pInfo(sTrip.toCity).id];
+  window.gTab = (w) => {
+    const isP = w==="p", [a,b] = mIds(), pl = pInfo(isP ? a : b), loc = isP ? pLoc : dLoc;
+    document.getElementById("gtP").className = `flex-1 py-1 rounded-xl text-[11px] font-extrabold ${isP?"bg-slate-900 text-white":"bg-slate-200 text-slate-700"}`;
+    document.getElementById("gtD").className = `flex-1 py-1 rounded-xl text-[11px] font-extrabold ${!isP?"bg-emerald-700 text-white":"bg-slate-200 text-slate-700"}`;
+    if (loc.lat && loc.lng) setGM(`${loc.lat},${loc.lng}`, 16);
+    else if (loc.q) setGM(`${loc.q} ${pl.g} الأردن`, 15);
+    else setGM(`${pl.n} ${pl.g} الأردن`, 14);
   };
-  window.sendMyPickupGPS = () => {
+  window.myGPS = () => {
     if (!navigator.geolocation) return toast("الهاتف لا يدعم GPS", "err");
     toast("جاري التقاط موقعك...");
     navigator.geolocation.getCurrentPosition(p => {
-      pickupLoc = { lat:p.coords.latitude, lng:p.coords.longitude, q:"" };
-      if (!document.getElementById("bookingPickupNote").value.trim()) document.getElementById("bookingPickupNote").value = "موقعي الحالي (GPS)";
-      document.getElementById("pickupStatusText").textContent = `✅ موقعك الدقيق: ${pickupLoc.lat.toFixed(5)}, ${pickupLoc.lng.toFixed(5)}`;
-      window.showGMapTab("pickup"); toast("تم تحديد موقعك 📍");
-    }, () => toast("فعّل الموقع GPS في الهاتف", "err"), { enableHighAccuracy:true, timeout:10000 });
+      pLoc = { lat:p.coords.latitude, lng:p.coords.longitude, q:"" };
+      if (!document.getElementById("pNote").value.trim()) document.getElementById("pNote").value = "موقعي الحالي (GPS)";
+      document.getElementById("pSt").textContent = `✅ ${pLoc.lat.toFixed(5)}, ${pLoc.lng.toFixed(5)}`;
+      window.gTab("p"); toast("تم تحديد موقعك 📍");
+    }, () => toast("فعّل GPS على هاتفك", "err"), { enableHighAccuracy:true, timeout:10000 });
   };
-  window.searchLocation = async (w) => {
-    const isP = w === "pickup", val = document.getElementById(isP ? "bookingPickupNote" : "bookingDropoffNote").value.trim();
-    if (!val) return toast("اكتب اسم المكان أولاً", "err");
-    const [z1, z2] = getModalZones(), city = ZGOV[isP ? z1 : z2] || "", st = document.getElementById(isP ? "pickupStatusText" : "dropoffStatusText");
-    const c = parseCoords(val);
-    if (c) { if (isP) pickupLoc = { lat:c.lat, lng:c.lng, q:val }; else dropoffLoc = { lat:c.lat, lng:c.lng, q:val }; st.textContent = `✅ إحداثيات: ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`; return window.showGMapTab(w); }
-    if (isP) pickupLoc = { lat:null, lng:null, q:val }; else dropoffLoc = { lat:null, lng:null, q:val };
-    st.textContent = `✅ ${val} (${city})`; window.showGMapTab(w);
-    try {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=jo&accept-language=ar&limit=1&q=${encodeURIComponent(val + " " + city)}`);
-      const d = await r.json();
-      if (d.length) { const lat = parseFloat(d[0].lat), lng = parseFloat(d[0].lon); if (isP) pickupLoc = { lat, lng, q:val }; else dropoffLoc = { lat, lng, q:val }; st.textContent = `✅ ${val} (${lat.toFixed(4)}, ${lng.toFixed(4)})`; window.showGMapTab(w); }
-    } catch {}
+  window.findLoc = async (w) => {
+    const isP = w==="p", val = document.getElementById(isP?"pNote":"dNote").value.trim();
+    if (!val) return toast("اكتب المكان أولاً", "err");
+    const [a,b] = mIds(), city = pInfo(isP?a:b).g, st = document.getElementById(isP?"pSt":"dSt"), c = pCoords(val);
+    if (c) { if (isP) pLoc={lat:c.lat,lng:c.lng,q:val}; else dLoc={lat:c.lat,lng:c.lng,q:val}; st.textContent=`✅ ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`; return window.gTab(w); }
+    if (isP) pLoc={lat:null,lng:null,q:val}; else dLoc={lat:null,lng:null,q:val};
+    st.textContent = `✅ ${val} (${city})`; window.gTab(w);
+    try { const d = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=jo&accept-language=ar&limit=1&q=${encodeURIComponent(val+" "+city)}`)).json(); if (d.length) { const la=parseFloat(d[0].lat), ln=parseFloat(d[0].lon); if (isP) pLoc={lat:la,lng:ln,q:val}; else dLoc={lat:la,lng:ln,q:val}; window.gTab(w); } } catch {}
   };
 
-  // البوابات
-  window.selectPortal = (p) => {
-    selectedPortal = p;
-    ["customer", "captain", "admin"].forEach(k => { const b = document.getElementById(`btnPort_${k}`); if (b) b.className = k === p ? "portal-active border-2 rounded-2xl py-2 text-center" : "border-2 border-slate-200 text-slate-600 rounded-2xl py-2 text-center"; });
-    if (p === "admin" && isReg) isReg = false; updateAuthUI();
-  };
-  function updateAuthUI() {
-    const n = { customer:"تطبيق الركاب", captain:"تطبيق الكابتن", admin:"لوحة الإدارة" };
-    document.getElementById("registerFields").classList.toggle("hidden", !isReg);
-    document.getElementById("captainExtraFields").classList.toggle("hidden", !(isReg && selectedPortal === "captain"));
-    document.getElementById("toggleAuthBtn").classList.toggle("hidden", selectedPortal === "admin");
-    document.getElementById("authTitle").textContent = isReg ? `إنشاء حساب — ${n[selectedPortal]}` : `دخول — ${n[selectedPortal]}`;
-    document.getElementById("authSubmitBtn").textContent = isReg ? "إنشاء الحساب" : "دخول";
-    document.getElementById("toggleAuthBtn").textContent = isReg ? "لديك حساب؟ تسجيل الدخول" : "ليس لديك حساب؟ أنشئ حساباً جديداً";
+  // الواجهات والمصادقة
+  window.selPort = (p) => { port = p; ["customer","captain","admin"].forEach(k => { const b=document.getElementById("bp_"+k); if(b) b.className=k===p?"p-on border-2 rounded-2xl py-2 text-xs font-extrabold":"border-2 border-slate-200 text-slate-600 rounded-2xl py-2 text-xs font-extrabold"; }); if (p==="admin") isReg=false; updAuth(); };
+  function updAuth() {
+    const n = { customer:"الركاب", captain:"الكابتن", admin:"الإدارة" };
+    document.getElementById("regBox").classList.toggle("hidden", !isReg);
+    document.getElementById("capRegBox").classList.toggle("hidden", !(isReg && port==="captain"));
+    document.getElementById("togBtn").classList.toggle("hidden", port==="admin");
+    document.getElementById("authTitle").textContent = (isReg?"إنشاء حساب — ":"دخول — ") + n[port];
+    document.getElementById("aBtn").textContent = isReg ? "إنشاء الحساب" : "دخول";
+    document.getElementById("togBtn").textContent = isReg ? "لديك حساب؟ دخول" : "ليس لديك حساب؟ أنشئ حساباً جديداً";
   }
-  window.toggleAuthMode = () => { if (selectedPortal === "admin") return; isReg = !isReg; updateAuthUI(); };
-  if (lockedPortal) {
-    document.getElementById("portalSwitcher").classList.add("hidden");
-    const t = { customer:['نوفا <span class="text-emerald-400">للركاب</span>','إربد وقراها • عمّان • الزرقاء • المفرق'], captain:['نوفا <span class="text-amber-400">للكابتن</span>','تطبيق السائقين • قبول فوري'], admin:['نوفا <span class="text-red-400">الإدارة</span>','التحكم والتسعيرة والخصومات'] };
-    document.getElementById("headerTitle").innerHTML = t[lockedPortal][0]; document.getElementById("headerSub").textContent = t[lockedPortal][1];
-    window.selectPortal(lockedPortal);
-  } else updateAuthUI();
+  window.togAuth = () => { if (port==="admin") return; isReg = !isReg; updAuth(); };
+  if (locked) {
+    document.getElementById("pSwitch").classList.add("hidden");
+    const t = { customer:['Nova <span class="text-emerald-400">للركاب</span>','إربد ومجمعاتها • عمّان • الزرقاء • المفرق'], captain:['Nova <span class="text-amber-400">للكابتن</span>','تطبيق السائقين • قبول فوري'], admin:['Nova <span class="text-red-400">الإدارة</span>','التحكم والتسعيرة والخصومات'] };
+    document.getElementById("hTitle").innerHTML = t[locked][0]; document.getElementById("hSub").textContent = t[locked][1]; window.selPort(locked);
+  } else updAuth();
 
   // مكالمات النت WebRTC
-  function cleanupCall() {
-    callUnsubs.forEach(u => u()); callUnsubs = []; if (callTimer) { clearInterval(callTimer); callTimer = null; }
-    if (pc) { try { pc.close(); } catch {} pc = null; }
-    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-    activeCallId = null; incomingCall = null; isMuted = false; pendingIce = [];
-    document.getElementById("remoteAudio").srcObject = null;
-    document.getElementById("activeCallUI").classList.add("hidden"); document.getElementById("incomingCallUI").classList.add("hidden");
-  }
-  function startTimer() {
-    callSecs = 0; if (callTimer) clearInterval(callTimer);
-    callTimer = setInterval(() => { callSecs++; document.getElementById("actCallStatus").textContent = `متصل 🎙️ ${String(Math.floor(callSecs/60)).padStart(2,"0")}:${String(callSecs%60).padStart(2,"0")}`; }, 1000);
-  }
-  async function initPeer(ref, lc, rc) {
-    localStream = await navigator.mediaDevices.getUserMedia({ audio:true }); pc = new RTCPeerConnection(STUN);
-    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  function endLocal() { cUns.forEach(u=>u()); cUns=[]; if(cTmr){clearInterval(cTmr);cTmr=null;} if(pc){try{pc.close();}catch{} pc=null;} if(lStr){lStr.getTracks().forEach(t=>t.stop());lStr=null;} aCallId=null; iCall=null; muted=false; iceQ=[]; document.getElementById("remoteAudio").srcObject=null; document.getElementById("actCall").classList.add("hidden"); document.getElementById("incCall").classList.add("hidden"); }
+  function runTmr() { cSec=0; if(cTmr) clearInterval(cTmr); cTmr=setInterval(()=>{cSec++; document.getElementById("actSt").textContent=`متصل 🎙️ ${String(Math.floor(cSec/60)).padStart(2,"0")}:${String(cSec%60).padStart(2,"0")}`;},1000); }
+  async function mkPeer(ref, lc, rc) {
+    lStr = await navigator.mediaDevices.getUserMedia({ audio:true }); pc = new RTCPeerConnection(STUN);
+    lStr.getTracks().forEach(t=>pc.addTrack(t,lStr));
     pc.ontrack = e => { document.getElementById("remoteAudio").srcObject = e.streams[0]; };
-    pc.onicecandidate = e => { if (e.candidate) addDoc(collection(ref, lc), e.candidate.toJSON()); };
-    callUnsubs.push(onSnapshot(collection(ref, rc), s => s.docChanges().forEach(async ch => {
-      if (ch.type === "added" && pc && pc.signalingState !== "closed") {
-        const c = new RTCIceCandidate(ch.doc.data());
-        if (pc.remoteDescription) await pc.addIceCandidate(c).catch(() => {}); else pendingIce.push(c);
-      }
-    })));
+    pc.onicecandidate = e => { if(e.candidate) addDoc(collection(ref,lc), e.candidate.toJSON()); };
+    cUns.push(onSnapshot(collection(ref,rc), s => s.docChanges().forEach(async ch => { if(ch.type==="added" && pc && pc.signalingState!=="closed"){ const c=new RTCIceCandidate(ch.doc.data()); if(pc.remoteDescription) await pc.addIceCandidate(c).catch(()=>{}); else iceQ.push(c); } })));
   }
-  window.startVoiceCall = async (uid, name) => {
-    if (activeCallId) return toast("لديك مكالمة جارية", "err");
+  window.callNet = async (uid, name) => {
+    if (aCallId) return toast("لديك مكالمة جارية", "err");
     try {
-      document.getElementById("actPeerName").textContent = name; document.getElementById("actCallStatus").textContent = "جاري الرنين..."; document.getElementById("activeCallUI").classList.remove("hidden");
-      const ref = doc(collection(db, "calls")); activeCallId = ref.id;
-      await initPeer(ref, "offerCandidates", "answerCandidates");
-      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-      await setDoc(ref, { callerId:curUser.uid, callerName:curProf.name, calleeId:uid, calleeName:name, status:"ringing", offer:{ type:offer.type, sdp:offer.sdp }, createdAt:serverTimestamp() });
-      callUnsubs.push(onSnapshot(ref, async s => {
-        const d = s.data(); if (!d || !pc) return;
-        if (d.answer && !pc.currentRemoteDescription) { await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); for (const c of pendingIce) await pc.addIceCandidate(c).catch(() => {}); pendingIce = []; startTimer(); }
-        if (d.status === "ended" || d.status === "rejected") { toast(d.status === "rejected" ? "تم الرفض" : "انتهت المكالمة"); cleanupCall(); }
-      }));
-    } catch { toast("فعّل صلاحية الميكروفون", "err"); cleanupCall(); }
+      document.getElementById("actName").textContent=name; document.getElementById("actSt").textContent="جاري الرنين..."; document.getElementById("actCall").classList.remove("hidden");
+      const ref = doc(collection(db,"calls")); aCallId = ref.id; await mkPeer(ref,"offerCandidates","answerCandidates");
+      const o = await pc.createOffer(); await pc.setLocalDescription(o);
+      await setDoc(ref, { callerId:uCur.uid, callerName:uProf.name, calleeId:uid, calleeName:name, status:"ringing", offer:{type:o.type,sdp:o.sdp}, createdAt:serverTimestamp() });
+      cUns.push(onSnapshot(ref, async s => { const d=s.data(); if(!d||!pc) return; if(d.answer && !pc.currentRemoteDescription){ await pc.setRemoteDescription(new RTCSessionDescription(d.answer)); for(const c of iceQ) await pc.addIceCandidate(c).catch(()=>{}); iceQ=[]; runTmr(); } if(d.status==="ended"||d.status==="rejected"){ toast("انتهت المكالمة"); endLocal(); } }));
+    } catch { toast("فعّل صلاحية الميكروفون", "err"); endLocal(); }
   };
-  window.answerVoiceCall = async () => {
-    if (!incomingCall) return;
-    const cd = incomingCall, ref = doc(db, "calls", cd.id); activeCallId = cd.id;
-    document.getElementById("incomingCallUI").classList.add("hidden"); document.getElementById("actPeerName").textContent = cd.callerName; document.getElementById("activeCallUI").classList.remove("hidden");
-    try {
-      await initPeer(ref, "answerCandidates", "offerCandidates");
-      await pc.setRemoteDescription(new RTCSessionDescription(cd.offer));
-      for (const c of pendingIce) await pc.addIceCandidate(c).catch(() => {}); pendingIce = [];
-      const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-      await updateDoc(ref, { answer:{ type:ans.type, sdp:ans.sdp }, status:"connected" }); startTimer();
-      callUnsubs.push(onSnapshot(ref, s => { if (s.data()?.status === "ended") { toast("انتهت المكالمة"); cleanupCall(); } }));
-    } catch { window.endVoiceCall(); }
+  window.ansCall = async () => {
+    if(!iCall) return; const cd=iCall, ref=doc(db,"calls",cd.id); aCallId=cd.id;
+    document.getElementById("incCall").classList.add("hidden"); document.getElementById("actName").textContent=cd.callerName; document.getElementById("actCall").classList.remove("hidden");
+    try { await mkPeer(ref,"answerCandidates","offerCandidates"); await pc.setRemoteDescription(new RTCSessionDescription(cd.offer)); for(const c of iceQ) await pc.addIceCandidate(c).catch(()=>{}); iceQ=[]; const a=await pc.createAnswer(); await pc.setLocalDescription(a); await updateDoc(ref,{answer:{type:a.type,sdp:a.sdp},status:"connected"}); runTmr(); cUns.push(onSnapshot(ref, s=>{if(s.data()?.status==="ended"){toast("انتهت المكالمة"); endLocal();}})); } catch { window.endCall(); }
   };
-  window.rejectVoiceCall = async () => { if (incomingCall) await updateDoc(doc(db, "calls", incomingCall.id), { status:"rejected" }).catch(() => {}); cleanupCall(); };
-  window.endVoiceCall = async () => { if (activeCallId) await updateDoc(doc(db, "calls", activeCallId), { status:"ended" }).catch(() => {}); cleanupCall(); };
-  window.toggleMuteCall = () => { if (!localStream) return; isMuted = !isMuted; localStream.getAudioTracks().forEach(t => t.enabled = !isMuted); document.getElementById("muteBtn").textContent = isMuted ? "🔊 إلغاء الكتم" : "🔇 كتم"; };
+  window.rejCall = async () => { if(iCall) await updateDoc(doc(db,"calls",iCall.id),{status:"rejected"}).catch(()=>{}); endLocal(); };
+  window.endCall = async () => { if(aCallId) await updateDoc(doc(db,"calls",aCallId),{status:"ended"}).catch(()=>{}); endLocal(); };
+  window.muteCall = () => { if(!lStr) return; muted=!muted; lStr.getAudioTracks().forEach(t=>t.enabled=!muted); document.getElementById("mBtn").textContent=muted?"🔊 فتح":"🔇 كتم"; };
 
-  // التنقل
+  // التنقل السفلي
   const NAVS = {
-    customer: [{ id:"custTabTrips", icon:"📋", label:"الرحلات" }, { id:"custTabBookings", icon:"🎫", label:"طلباتي" }, { id:"custTabProfile", icon:"👤", label:"حسابي" }],
-    captain:  [{ id:"capTabReqs", icon:"⚡", label:"طلبات" }, { id:"capTabTrips", icon:"🚘", label:"رحلاتي" }, { id:"capTabAdd", icon:"➕", label:"رحلة" }, { id:"capTabWallet", icon:"💰", label:"محفظتي" }],
-    admin:    [{ id:"admTabStats", icon:"📊", label:"الملخص" }, { id:"admTabCaptains", icon:"👮", label:"الكباتن" }, { id:"admTabTrips", icon:"🗺️", label:"الرحلات" }, { id:"admTabPricing", icon:"💲", label:"التسعيرة" }]
+    customer: [{id:"cTrips",i:"📋",l:"الرحلات"},{id:"cActive",i:"🎫",l:"طلباتي"},{id:"cPast",i:"📜",l:"السابقة"},{id:"cProf",i:"👤",l:"حسابي"}],
+    captain:  [{id:"kReqs",i:"⚡",l:"طلبات"},{id:"kTrips",i:"🚘",l:"رحلاتي"},{id:"kAdd",i:"➕",l:"رحلة"},{id:"kWal",i:"💰",l:"محفظتي"}],
+    admin:    [{id:"aStats",i:"📊",l:"الملخص"},{id:"aCaps",i:"👮",l:"الكباتن"},{id:"aTrips",i:"🗺️",l:"الرحلات"},{id:"aPrice",i:"💲",l:"التسعيرة"}]
   };
-  function buildNav(role) {
-    const nav = document.getElementById("bottomNav");
-    nav.innerHTML = NAVS[role].map(i => `<button onclick="switchTab('${i.id}')" id="nav_${i.id}" class="relative flex-1 flex flex-col items-center py-1 text-slate-500"><span class="nav-pill px-3 py-1 rounded-full text-base leading-none">${i.icon}</span><span class="text-[10px] font-extrabold mt-0.5">${i.label}</span><span id="badge_${i.id}" class="hidden absolute top-0 left-1/4 bg-red-600 text-white text-[10px] font-extrabold px-1.5 rounded-full animate-pulse"></span></button>`).join("");
-    nav.classList.remove("hidden"); window.switchTab(NAVS[role][0].id);
+  function mkNav(r) {
+    const n = document.getElementById("bNav");
+    n.innerHTML = NAVS[r].map(x=>`<button onclick="goTab('${x.id}')" id="nv_${x.id}" class="relative flex-1 flex flex-col items-center py-1 text-slate-500"><span class="pill px-3 py-1 rounded-full text-base leading-none">${x.i}</span><span class="text-[10px] font-extrabold mt-0.5">${x.l}</span><span id="bg_${x.id}" class="hidden absolute top-0 left-1/4 bg-red-600 text-white text-[10px] font-extrabold px-1.5 rounded-full animate-pulse"></span></button>`).join("");
+    n.classList.remove("hidden"); window.goTab(NAVS[r][0].id);
   }
-  window.switchTab = (tabId) => {
-    document.querySelectorAll(".app-screen").forEach(el => el.classList.add("hidden"));
-    document.getElementById(tabId)?.classList.remove("hidden");
-    document.querySelectorAll("#bottomNav button").forEach(b => b.classList.remove("nav-active"));
-    document.getElementById(`nav_${tabId}`)?.classList.add("nav-active");
-    if (tabId === "capTabAdd" && !document.getElementById("tripTime").value) { const n = new Date(Date.now() + 20 * 60000); n.setMinutes(n.getMinutes() - n.getTimezoneOffset()); document.getElementById("tripTime").value = n.toISOString().slice(0, 16); }
-    if (tabId === "admTabPricing") fillPricingForm();
+  window.goTab = (id) => {
+    document.querySelectorAll(".scr").forEach(e=>e.classList.add("hidden")); document.getElementById(id)?.classList.remove("hidden");
+    document.querySelectorAll("#bNav button").forEach(b=>b.classList.remove("nav-on")); document.getElementById("nv_"+id)?.classList.add("nav-on");
+    if (id==="kAdd" && !document.getElementById("tDate").value) { const n = new Date(Date.now()+20*60000); document.getElementById("tDate").value = n.toISOString().slice(0,10); document.getElementById("tHour").value = `${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}`; }
+    if (id==="aPrice") fillPr();
   };
 
-  // الدخول والتسجيل
   document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
-      const phone = document.getElementById("authPhone").value.trim(), pass = document.getElementById("authPassword").value, email = phoneEmail(phone);
+      const ph = document.getElementById("aPhone").value.trim(), pw = document.getElementById("aPass").value, em = pEmail(ph);
       if (isReg) {
-        const name = document.getElementById("regName").value.trim(), role = selectedPortal === "captain" ? "captain" : "customer";
-        const carModel = document.getElementById("regCarModel").value.trim(), carPlate = document.getElementById("regCarPlate").value.trim();
-        if (!name) return toast("أدخل اسمك", "err");
-        if (role === "captain" && (!carModel || !carPlate)) return toast("أدخل السيارة واللوحة", "err");
-        const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        await setDoc(doc(db, "users", cred.user.uid), { name, phone, role, carModel:role==="captain"?carModel:"", carPlate:role==="captain"?carPlate:"", approved:role==="customer", completedTrips:0, walletBalance:0, totalPaid:0, createdAt:serverTimestamp() });
-        toast("أهلاً بك في نوفا 🎉");
+        const nm = document.getElementById("rName").value.trim(), rl = port==="captain"?"captain":"customer", car = document.getElementById("rCar").value.trim(), pl = document.getElementById("rPlate").value.trim();
+        if (!nm) return toast("أدخل الاسم", "err");
+        if (rl==="captain" && (!car||!pl)) return toast("أدخل السيارة واللوحة", "err");
+        const cr = await createUserWithEmailAndPassword(auth, em, pw);
+        await setDoc(doc(db,"users",cr.user.uid), { name:nm, phone:ph, role:rl, carModel:rl==="captain"?car:"", carPlate:rl==="captain"?pl:"", approved:rl==="customer", completedTrips:0, walletBalance:0, totalPaid:0, createdAt:serverTimestamp() });
+        toast("أهلاً بك في Nova 🎉");
       } else {
-        try { await signInWithEmailAndPassword(auth, email, pass); }
+        try { await signInWithEmailAndPassword(auth, em, pw); }
         catch (err) {
-          if (email === ADMIN_EMAIL && (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found")) {
-            try {
-              const cred = await createUserWithEmailAndPassword(auth, email, pass);
-              await setDoc(doc(db, "users", cred.user.uid), { name:"إدارة نوفا", phone:"0799033446", role:"admin", carModel:"", carPlate:"", approved:true, completedTrips:0, walletBalance:0, totalPaid:0, createdAt:serverTimestamp() });
-              return toast("تم تفعيل الإدارة 🛡️");
-            } catch (e2) { return toast(e2.code === "auth/email-already-in-use" ? "كلمة المرور غير صحيحة" : e2.message, "err"); }
+          if (em===ADMIN_EMAIL && (err.code==="auth/invalid-credential"||err.code==="auth/user-not-found")) {
+            try { const cr = await createUserWithEmailAndPassword(auth,em,pw); await setDoc(doc(db,"users",cr.user.uid), { name:"إدارة نوفا", phone:"0799033446", role:"admin", carModel:"", carPlate:"", approved:true, completedTrips:0, walletBalance:0, totalPaid:0, createdAt:serverTimestamp() }); return toast("تم تفعيل الإدارة 🛡️"); }
+            catch (e2) { return toast(e2.code==="auth/email-already-in-use"?"كلمة المرور خطأ":e2.message, "err"); }
           }
           throw err;
         }
       }
-    } catch (err) { toast(err.message.includes("invalid-credential") ? "رقم الهاتف أو كلمة المرور خطأ" : err.message, "err"); }
+    } catch (err) { toast(err.message.includes("invalid-credential")?"رقم الهاتف أو كلمة المرور خطأ":err.message, "err"); }
   });
-  window.handleLogout = async () => { cleanupCall(); unsubs.forEach(u => u()); unsubs = []; await signOut(auth); toast("تم الخروج"); };
+  window.logout = async () => { endLocal(); unsubs.forEach(u=>u()); unsubs=[]; await signOut(auth); toast("تم تسجيل الخروج"); };
 
-  onAuthStateChanged(auth, async (user) => {
-    cleanupCall(); unsubs.forEach(u => u()); unsubs = [];
-    document.querySelectorAll(".app-screen").forEach(el => el.classList.add("hidden"));
-    document.getElementById("bottomNav").classList.add("hidden"); document.getElementById("topRightArea").classList.add("hidden");
-    if (!user) { curUser = null; curProf = null; document.getElementById("authSection").classList.remove("hidden"); return; }
+  onAuthStateChanged(auth, async (u) => {
+    endLocal(); unsubs.forEach(x=>x()); unsubs=[];
+    document.querySelectorAll(".scr").forEach(e=>e.classList.add("hidden"));
+    document.getElementById("bNav").classList.add("hidden"); document.getElementById("rolePill").classList.add("hidden");
+    if (!u) { uCur=null; uProf=null; document.getElementById("authSec").classList.remove("hidden"); return; }
 
-    curUser = user; let snap = await getDoc(doc(db, "users", user.uid));
-    if (user.email === ADMIN_EMAIL) {
-      if (!snap.exists() || snap.data().role !== "admin") {
-        await setDoc(doc(db, "users", user.uid), { name:"إدارة نوفا", phone:"0799033446", role:"admin", carModel:"", carPlate:"", approved:true, completedTrips:0, walletBalance:0, totalPaid:0, createdAt:serverTimestamp() }, { merge:true });
-        snap = await getDoc(doc(db, "users", user.uid));
-      }
-    } else if (!snap.exists()) { await new Promise(r => setTimeout(r, 600)); snap = await getDoc(doc(db, "users", user.uid)); if (!snap.exists()) return handleLogout(); }
+    uCur = u; let s = await getDoc(doc(db,"users",u.uid));
+    if (u.email === ADMIN_EMAIL && (!s.exists() || s.data().role !== "admin")) {
+      await setDoc(doc(db,"users",u.uid), { name:"إدارة نوفا", phone:"0799033446", role:"admin", carModel:"", carPlate:"", approved:true, completedTrips:0, walletBalance:0, totalPaid:0, createdAt:serverTimestamp() }, { merge:true });
+      s = await getDoc(doc(db,"users",u.uid));
+    } else if (!s.exists()) { await new Promise(r=>setTimeout(r,600)); s = await getDoc(doc(db,"users",u.uid)); if (!s.exists()) return window.logout(); }
 
-    curProf = { id:snap.id, ...snap.data() };
-    if (lockedPortal && curProf.role !== lockedPortal) { toast("هذا التطبيق مخصص لفئة أخرى", "err"); await signOut(auth); return; }
+    uProf = { id:s.id, ...s.data() };
+    if (locked && uProf.role !== locked) { toast("هذا التطبيق مخصص لفئة أخرى", "err"); await signOut(auth); return; }
+    document.getElementById("authSec").classList.add("hidden");
+    document.getElementById("rolePill").textContent = uProf.role==="admin"?"الإدارة":uProf.role==="captain"?"الكابتن":"العميل";
+    document.getElementById("rolePill").classList.remove("hidden");
+    mkNav(uProf.role);
 
-    document.getElementById("authSection").classList.add("hidden");
-    document.getElementById("rolePill").textContent = curProf.role === "admin" ? "الإدارة" : curProf.role === "captain" ? "الكابتن" : "العميل";
-    document.getElementById("topRightArea").classList.remove("hidden");
-    buildNav(curProf.role);
-
-    unsubs.push(onSnapshot(doc(db, "settings", "pricing"), d => { if (d.exists()) pricing = { ...pricing, ...d.data() }; refreshUI(); }));
-    unsubs.push(onSnapshot(collection(db, "calls"), s => {
-      if (activeCallId) return;
-      const ring = s.docs.map(d => ({ id:d.id, ...d.data() })).find(c => c.calleeId === user.uid && c.status === "ringing");
-      if (ring) { incomingCall = ring; document.getElementById("incCallerName").textContent = ring.callerName; document.getElementById("incomingCallUI").classList.remove("hidden"); playChime(); }
-      else if (incomingCall) { incomingCall = null; document.getElementById("incomingCallUI").classList.add("hidden"); }
-    }));
-    unsubs.push(onSnapshot(collection(db, "trips"), s => { allTrips = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.departureTime||"").localeCompare(b.departureTime||"")); refreshUI(); }));
-    unsubs.push(onSnapshot(collection(db, "bookings"), s => { allBookings = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0)); refreshUI(); }));
-    unsubs.push(onSnapshot(doc(db, "users", user.uid), d => { if (d.exists()) { curProf = { id:d.id, ...d.data() }; refreshUI(); } }));
-    if (curProf.role === "admin") unsubs.push(onSnapshot(collection(db, "users"), s => { allUsers = s.docs.map(d => ({ id:d.id, ...d.data() })); renderAdmin(); }));
+    unsubs.push(onSnapshot(doc(db,"settings","pricing"), d => { if(d.exists()) PR={...PR,...d.data()}; refUI(); }));
+    unsubs.push(onSnapshot(collection(db,"calls"), sn => { if(aCallId) return; const r=sn.docs.map(d=>({id:d.id,...d.data()})).find(c=>c.calleeId===u.uid && c.status==="ringing"); if(r){iCall=r; document.getElementById("incName").textContent=r.callerName; document.getElementById("incCall").classList.remove("hidden"); chime();} else if(iCall){iCall=null; document.getElementById("incCall").classList.add("hidden");} }));
+    unsubs.push(onSnapshot(collection(db,"trips"), sn => { trips=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.departureTime||"").localeCompare(b.departureTime||"")); refUI(); }));
+    unsubs.push(onSnapshot(collection(db,"bookings"), sn => { books=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)); refUI(); }));
+    unsubs.push(onSnapshot(doc(db,"users",u.uid), d => { if(d.exists()){ uProf={id:d.id,...d.data()}; refUI(); } }));
+    if (uProf.role==="admin") unsubs.push(onSnapshot(collection(db,"users"), sn => { users=sn.docs.map(d=>({id:d.id,...d.data()})); renAdmin(); }));
   });
+  function refUI() { if(!uProf) return; if(uProf.role==="customer") renCust(); else if(uProf.role==="captain") renCap(); else renAdmin(); }
 
-  function refreshUI() {
-    if (!curProf) return;
-    if (curProf.role === "customer") renderCustomer();
-    else if (curProf.role === "captain") renderCaptain();
-    else if (curProf.role === "admin") renderAdmin();
-  }
+  // 1. العميل
+  function renCust() {
+    document.getElementById("cName").textContent = uProf.name; document.getElementById("cPhone").textContent = uProf.phone;
+    const d = document.getElementById("cDisc");
+    if (PR.discOn && Number(PR.discVal)>0) { d.textContent=`🎉 ${PR.discTitle||"عرض خاص"}: خصم ${PR.discVal}${PR.discType==="percent"?"%":" د.أ"}!`; d.classList.remove("hidden"); } else d.classList.add("hidden");
+    document.getElementById("cPriceInfo").innerHTML = `<p class="font-extrabold border-b pb-1">📋 التسعيرة المعتمدة (ذهاب وإياب):</p><p>• إربد ومجمعاتها / قراها ↔️ عمّان: <b>${PR.irbid_amman} د.أ</b></p><p>• إربد ومجمعاتها ↔️ الزرقاء: <b>${PR.irbid_zarqa} د.أ</b> | قرى إربد: <b>${PR.villages_zarqa} د.أ</b></p><p>• إربد ومجمعاتها ↔️ المفرق: <b>${PR.irbid_mafraq} د.أ</b> | قرى إربد: <b>${PR.villages_mafraq} د.أ</b></p>`;
+    window.renTable();
 
-  // العميل
-  function renderCustomer() {
-    document.getElementById("custProfName").textContent = curProf.name;
-    document.getElementById("custProfPhone").textContent = curProf.phone;
-    const b = document.getElementById("custDiscBanner");
-    if (pricing.discOn && Number(pricing.discVal) > 0) { b.textContent = `🎉 ${pricing.discTitle || "خصم خاص"}: خصم ${pricing.discVal}${pricing.discType === "percent" ? "%" : " د.أ"} لكل راكب!`; b.classList.remove("hidden"); }
-    else b.classList.add("hidden");
-    document.getElementById("custPriceCard").innerHTML = `<p class="font-extrabold border-b pb-1">📋 التسعيرة المعتمدة (ذهاب وإياب):</p><p>• إربد أو قراها ↔️ عمّان: <b>${pricing.irbid_amman} د.أ</b></p><p>• إربد المدينة ↔️ الزرقاء: <b>${pricing.irbid_zarqa} د.أ</b> | قرى إربد: <b>${pricing.villages_zarqa} د.أ</b></p><p>• إربد المدينة ↔️ المفرق: <b>${pricing.irbid_mafraq} د.أ</b> | قرى إربد: <b>${pricing.villages_mafraq} د.أ</b></p>`;
-    window.renderTripsTable();
-    renderMyBookings();
+    const my = books.filter(b => b.customerId === uCur.uid);
+    const isAct = b => { const t = trips.find(x => x.id === b.tripId); return b.status === "pending" || (b.status === "confirmed" && t?.status !== "completed"); };
+    const act = my.filter(isAct), past = my.filter(b => !isAct(b));
+    const bg = document.getElementById("bg_cActive"); if(bg){ bg.textContent=act.length; bg.classList.toggle("hidden", !act.length); }
+
+    const card = (b) => {
+      const t = trips.find(x => x.id === b.tripId), canC = b.status==="pending" || (b.status==="confirmed" && t?.status==="open");
+      const badge = b.status==="pending" ? `<span class="bg-amber-100 text-amber-800 text-[10px] px-2.5 py-1 rounded-full font-extrabold">✅ تم الحجز (بانتظار الكابتن)</span>`
+        : b.status==="confirmed" && t?.status==="completed" ? `<span class="bg-slate-200 text-slate-700 text-[10px] px-2.5 py-1 rounded-full font-extrabold">🏁 رحلة منتهية</span>`
+        : b.status==="confirmed" ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-1 rounded-full font-extrabold">✅ تم الحجز — الكابتن قادم</span>`
+        : `<span class="bg-red-100 text-red-700 text-[10px] px-2.5 py-1 rounded-full font-extrabold">${b.status==="rejected"?"تم الاعتذار":"ملغي"}</span>`;
+      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-2 text-xs"><div class="flex justify-between items-center gap-1"><span class="font-extrabold text-sm">${esc(b.route)}</span>${badge}</div><p class="text-slate-600">🕒 ${fDT(b.departureTime)} • ${b.seats} مقعد • <b class="text-emerald-700">${b.totalPrice} د.أ</b></p><p class="text-slate-600">📍 ${esc(b.pickupNote)} | 🏁 ${esc(b.dropoffNote)}</p>${b.captainName?`<p class="font-bold">🚘 ${esc(b.captainName)}</p>`:""}<div class="flex gap-1.5 pt-2 border-t">${b.status==="confirmed"&&b.captainId?`<button onclick="callNet('${b.captainId}','${esc(b.captainName)}')" class="flex-1 bg-sky-600 text-white py-2 rounded-xl font-extrabold">🎙️ مكالمة نت</button><a href="${wa(b.captainPhone)}" target="_blank" class="flex-1 text-center bg-emerald-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a>`:""}${canC?`<button onclick="cancelB('${b.id}')" class="bg-red-100 text-red-700 px-4 py-2 rounded-xl font-bold">إلغاء</button>`:""}</div></div>`;
+    };
+    document.getElementById("cActList").innerHTML = act.length ? act.map(card).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد طلبات حالية.</div>`;
+    document.getElementById("cPastList").innerHTML = past.length ? past.map(card).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات سابقة بعد.</div>`;
   }
-  window.renderTripsTable = () => {
-    const f1 = document.getElementById("filterFrom").value, f2 = document.getElementById("filterTo").value;
-    const list = allTrips.filter(t => t.status === "open" && t.availableSeats > 0 && (!f1 || t.fromCity === f1) && (!f2 || t.toCity === f2));
-    document.getElementById("availableTripsTable").innerHTML = list.length ? list.map(t => `<tr><td class="py-2.5 px-2"><div class="font-extrabold">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)}</div><div class="text-[10px] text-slate-500">${esc(t.captainName)} • ${esc(t.carModel)}</div></td><td class="py-2.5 px-1 text-center whitespace-nowrap"><div class="font-extrabold">${fmtT(t.departureTime)}</div><div class="text-[10px] text-slate-400">${fmtD(t.departureTime)}</div></td><td class="py-2.5 px-1 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${t.availableSeats===1?'bg-red-100 text-red-700':'bg-emerald-100 text-emerald-800'}">${t.availableSeats}/${t.totalSeats}</span></td><td class="py-2.5 px-1 text-center font-extrabold text-emerald-700 whitespace-nowrap">${tripRangeLabel(t.fromCity, t.toCity)}</td><td class="py-2.5 px-2 text-center"><button onclick="openBookingModal('${t.id}')" class="bg-emerald-700 active:scale-95 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl">احجز</button></td></tr>`).join("") : `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">لا توجد رحلات الآن — اضغط (⚡ طلب توصيل فوري) بالأعلى!</td></tr>`;
+  window.renTable = () => {
+    const f1 = document.getElementById("fFrom").value, f2 = document.getElementById("fTo").value;
+    const list = trips.filter(t => t.status==="open" && t.availableSeats>0 && (!f1 || (t.fromId||pInfo(t.fromCity).id)===f1) && (!f2 || (t.toId||pInfo(t.toCity).id)===f2));
+    document.getElementById("tBody").innerHTML = list.length ? list.map(t => {
+      const a = pInfo(t.fromId||t.fromCity), b = pInfo(t.toId||t.toCity), pr = priceOf(a.id, b.id, 1);
+      return `<tr><td class="py-2.5 px-2"><div class="font-extrabold">${esc(a.n)} ⬅️ ${esc(b.n)}</div><div class="text-[10px] text-slate-500">${esc(t.captainName)} • ${esc(t.carModel)}</div></td><td class="py-2.5 px-1 text-center whitespace-nowrap"><div class="font-extrabold">${fT(t.departureTime)}</div><div class="text-[10px] text-slate-400">${fD(t.departureTime)}</div></td><td class="py-2.5 px-1 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${t.availableSeats===1?'bg-red-100 text-red-700':'bg-emerald-100 text-emerald-800'}">${t.availableSeats}/${t.totalSeats}</span></td><td class="py-2.5 px-1 text-center font-extrabold text-emerald-700 whitespace-nowrap">${pr.u} د.أ</td><td class="py-2.5 px-2 text-center"><button onclick="openModal('trip','${t.id}')" class="bg-emerald-700 active:scale-95 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl">احجز</button></td></tr>`;
+    }).join("") : `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">لا توجد رحلات الآن — اضغط ⚡ طلب سيارة فوري بالأعلى!</td></tr>`;
   };
-  function resetModalBase() {
-    pickupLoc = { lat:null, lng:null, q:"" }; dropoffLoc = { lat:null, lng:null, q:"" };
-    document.getElementById("bookingPickupNote").value = ""; document.getElementById("bookingDropoffNote").value = ""; document.getElementById("bookingPromo").value = "";
-    document.getElementById("pickupStatusText").textContent = "اضغط (إرسال موقعي GPS) أو ابحث عن مكانك";
-    document.getElementById("dropoffStatusText").textContent = "اكتب مكان الوصول واضغط (تحديد)";
-  }
-  window.openBookingModal = (id) => {
-    selTrip = allTrips.find(t => t.id === id); if (!selTrip) return;
-    modalMode = "trip"; irbidType = "irbid"; resetModalBase();
-    document.getElementById("modalHeading").textContent = "حجز سريع في الرحلة";
-    document.getElementById("modalTripSummary").innerHTML = `<p class="font-extrabold">${esc(selTrip.fromCity)} ⬅️ ${esc(selTrip.toCity)} • 🕒 ${fmtDT(selTrip.departureTime)}</p><p class="text-slate-500">🚘 ${esc(selTrip.captainName)} (${esc(selTrip.carModel)})</p>`;
-    document.getElementById("modalTripSummary").classList.remove("hidden"); document.getElementById("instantRouteBox").classList.add("hidden");
-    document.getElementById("irbidChoiceBox").classList.toggle("hidden", !(selTrip.fromCity === "إربد" || selTrip.toCity === "إربد"));
-    const sel = document.getElementById("bookingSeats"); sel.innerHTML = "";
-    for (let i = 1; i <= selTrip.availableSeats; i++) sel.innerHTML += `<option value="${i}">${i} ${i===1?"مقعد":"مقاعد"}</option>`;
-    window.setIrbidType("irbid"); document.getElementById("bookingModal").classList.remove("hidden"); window.showGMapTab("pickup");
+  window.openModal = (mode, tid) => {
+    mMode = mode; sTrip = mode==="trip" ? trips.find(x=>x.id===tid) : null; if (mode==="trip" && !sTrip) return;
+    pLoc={lat:null,lng:null,q:""}; dLoc={lat:null,lng:null,q:""};
+    ["pNote","dNote","bPromo"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("pSt").textContent="اضغط (موقعي GPS) أو ابحث"; document.getElementById("dSt").textContent="اكتب مكان الوصول واضغط تحديد";
+    document.getElementById("mHead").textContent = mode==="instant" ? "⚡ طلب سيارة فوري" : "حجز السيارة";
+    document.getElementById("mInst").classList.toggle("hidden", mode!=="instant");
+    document.getElementById("mSum").classList.toggle("hidden", mode==="instant");
+    const sel = document.getElementById("bSeats"); sel.innerHTML = "";
+    const maxS = mode==="trip" ? sTrip.availableSeats : 4;
+    for (let i=1; i<=maxS; i++) sel.innerHTML += `<option value="${i}">${i} ${i===1?"مقعد":"مقاعد"}</option>`;
+    if (mode==="trip") {
+      const a = pInfo(sTrip.fromId||sTrip.fromCity), b = pInfo(sTrip.toId||sTrip.toCity);
+      document.getElementById("mSum").innerHTML = `<p class="font-extrabold">${esc(a.n)} ⬅️ ${esc(b.n)} • 🕒 ${fDT(sTrip.departureTime)}</p><p class="text-slate-500">🚘 ${esc(sTrip.captainName)} (${esc(sTrip.carModel)})</p>`;
+    }
+    window.calcM(); document.getElementById("bModal").classList.remove("hidden"); window.gTab("p");
   };
-  window.openInstantModal = () => {
-    modalMode = "instant"; selTrip = null; resetModalBase();
-    document.getElementById("modalHeading").textContent = "⚡ طلب توصيل فوري الآن";
-    document.getElementById("modalTripSummary").classList.add("hidden"); document.getElementById("irbidChoiceBox").classList.add("hidden");
-    document.getElementById("instantRouteBox").classList.remove("hidden");
-    document.getElementById("bookingSeats").innerHTML = `<option value="1">1 مقعد</option><option value="2">2 مقاعد</option><option value="3">3 مقاعد</option><option value="4">4 مقاعد</option>`;
-    window.recalcModalPrice(); document.getElementById("bookingModal").classList.remove("hidden"); window.showGMapTab("pickup");
+  window.closeModal = () => { document.getElementById("bModal").classList.add("hidden"); sTrip = null; };
+  window.calcM = (msg = false) => {
+    const [a,b] = mIds(), seats = parseInt(document.getElementById("bSeats").value||"1",10), promo = document.getElementById("bPromo").value;
+    if (pInfo(a).g === pInfo(b).g) { document.getElementById("bTot").innerHTML = `<span class="text-red-600 text-xs">اختر محافظتين مختلفتين</span>`; return; }
+    const r = priceOf(a, b, seats, promo);
+    document.getElementById("bTot").innerHTML = r.disc ? `<span class="line-through text-xs text-slate-400 ml-1">${r.base*seats}</span>${r.tot} د.أ` : `${r.tot} د.أ`;
+    if (msg && promo.trim()) toast(r.pOk?"تم تطبيق الخصم 🎉":"كود الخصم غير صالح", r.pOk?"ok":"err");
   };
-  window.closeBookingModal = () => { document.getElementById("bookingModal").classList.add("hidden"); selTrip = null; };
-  window.setIrbidType = (t) => {
-    irbidType = t;
-    document.getElementById("btnIrbidCity").className = t==="irbid" ? "pill-active border-2 rounded-xl py-2 text-xs font-extrabold" : "border-2 border-slate-200 rounded-xl py-2 text-xs font-extrabold text-slate-600";
-    document.getElementById("btnIrbidVill").className = t==="villages" ? "pill-active border-2 rounded-xl py-2 text-xs font-extrabold" : "border-2 border-slate-200 rounded-xl py-2 text-xs font-extrabold text-slate-600";
-    window.recalcModalPrice();
-  };
-  window.recalcModalPrice = (showMsg = false) => {
-    const [z1, z2] = getModalZones(), seats = parseInt(document.getElementById("bookingSeats").value || "1", 10), promo = document.getElementById("bookingPromo").value;
-    if (ZGOV[z1] === ZGOV[z2]) { document.getElementById("bookingTotalPrice").innerHTML = `<span class="text-red-600 text-xs">اختر محافظتين مختلفتين</span>`; return; }
-    const r = calcPrice(z1, z2, seats, promo);
-    document.getElementById("bookingTotalPrice").innerHTML = r.hasDisc ? `<span class="line-through text-xs text-slate-400 ml-1">${r.base * seats}</span><span>${r.total} د.أ</span>` : `${r.total} د.أ`;
-    if (showMsg && promo.trim()) toast(r.promoOk ? "تم تطبيق الخصم 🎉" : "كود الخصم غير صحيح", r.promoOk ? "ok" : "err");
-  };
-  window.confirmBooking = async () => {
-    const [z1, z2] = getModalZones();
-    if (ZGOV[z1] === ZGOV[z2]) return toast("اختر محافظتين مختلفتين!", "err");
-    const seats = parseInt(document.getElementById("bookingSeats").value, 10), pNote = document.getElementById("bookingPickupNote").value.trim(), dNote = document.getElementById("bookingDropoffNote").value.trim();
-    if (!pNote && !pickupLoc.lat) return toast("أرسل موقع انطلاقك أولاً", "err");
-    if (!dNote && !dropoffLoc.lat) return toast("حدد مكان الوصول أولاً", "err");
-    const pr = calcPrice(z1, z2, seats, document.getElementById("bookingPromo").value), btn = document.getElementById("confirmBookingBtn"); btn.disabled = true;
+  window.submitBook = async () => {
+    const [a,b] = mIds(), pa = pInfo(a), pb = pInfo(b);
+    if (pa.g === pb.g) return toast("اختر محافظتين مختلفتين!", "err");
+    const seats = parseInt(document.getElementById("bSeats").value, 10), pn = document.getElementById("pNote").value.trim(), dn = document.getElementById("dNote").value.trim();
+    if (!pn && !pLoc.lat) return toast("أرسل موقع انطلاقك أولاً", "err");
+    if (!dn && !dLoc.lat) return toast("حدد مكان الوصول أولاً", "err");
+    const pr = priceOf(a, b, seats, document.getElementById("bPromo").value), btn = document.getElementById("bSub"); btn.disabled = true;
     try {
-      await addDoc(collection(db, "bookings"), {
-        type: modalMode, tripId: modalMode === "trip" ? selTrip.id : null,
-        fromZone: z1, toZone: z2, fromCity: ZGOV[z1], toCity: ZGOV[z2], route: `${ZLABEL[z1]} ⬅️ ${ZLABEL[z2]}`,
-        departureTime: modalMode === "trip" ? selTrip.departureTime : new Date().toISOString().slice(0, 16),
-        captainId: modalMode === "trip" ? selTrip.captainId : null, captainName: modalMode === "trip" ? selTrip.captainName : "", captainPhone: modalMode === "trip" ? selTrip.captainPhone : "",
-        customerId: curUser.uid, customerName: curProf.name, customerPhone: curProf.phone,
-        seats, unitPrice: pr.unit, totalPrice: pr.total,
-        pickupNote: pNote || "موقعي GPS", pickupLat: pickupLoc.lat || null, pickupLng: pickupLoc.lng || null,
-        dropoffNote: dNote || "مكان الوصول", dropoffLat: dropoffLoc.lat || null, dropoffLng: dropoffLoc.lng || null,
-        status: "pending", createdAt: serverTimestamp()
+      await addDoc(collection(db,"bookings"), {
+        type:mMode, tripId:mMode==="trip"?sTrip.id:null, fromId:pa.id, toId:pb.id, fromCity:pa.g, toCity:pb.g, route:`${pa.n} ⬅️ ${pb.n}`,
+        departureTime:mMode==="trip"?sTrip.departureTime:new Date().toISOString().slice(0,16),
+        captainId:mMode==="trip"?sTrip.captainId:null, captainName:mMode==="trip"?sTrip.captainName:"", captainPhone:mMode==="trip"?sTrip.captainPhone:"",
+        customerId:uCur.uid, customerName:uProf.name, customerPhone:uProf.phone, seats, unitPrice:pr.u, totalPrice:pr.tot,
+        pickupNote:pn||"موقعي GPS", pickupLat:pLoc.lat||null, pickupLng:pLoc.lng||null, dropoffNote:dn||"مكان الوصول", dropoffLat:dLoc.lat||null, dropoffLng:dLoc.lng||null,
+        status:"pending", createdAt:serverTimestamp()
       });
-      toast("تم إرسال طلبك فوراً ⚡"); window.closeBookingModal(); window.switchTab("custTabBookings");
+      toast("✅ تم الحجز بنجاح!"); window.closeModal(); window.goTab("cActive");
     } catch (e) { toast(e.message, "err"); } finally { btn.disabled = false; }
   };
-  function renderMyBookings() {
-    const list = allBookings.filter(b => b.customerId === curUser.uid);
-    document.getElementById("myBookingsList").innerHTML = list.length ? list.map(b => {
-      const tr = allTrips.find(t => t.id === b.tripId);
-      const st = { pending:`<span class="bg-amber-100 text-amber-800 text-[10px] px-2.5 py-1 rounded-full font-extrabold">⏳ بانتظار القبول</span>`, confirmed: tr?.status==="completed" ? `<span class="bg-slate-200 text-slate-700 text-[10px] px-2.5 py-1 rounded-full font-extrabold">✅ مكتملة</span>` : `<span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-1 rounded-full font-extrabold">✅ مقبول — الكابتن قادم</span>`, rejected:`<span class="bg-red-100 text-red-700 text-[10px] px-2.5 py-1 rounded-full font-extrabold">❌ تم الاعتذار</span>`, cancelled:`<span class="bg-slate-100 text-slate-500 text-[10px] px-2.5 py-1 rounded-full font-extrabold">ملغي</span>` };
-      const canC = b.status === "pending" || (b.status === "confirmed" && tr?.status === "open");
-      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-2 text-xs"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(b.route)}</span>${st[b.status]||""}</div><p class="text-slate-600">🕒 ${fmtDT(b.departureTime)} • ${b.seats} مقعد • <b class="text-emerald-700">${b.totalPrice} د.أ</b></p><p class="text-slate-600">📍 ${esc(b.pickupNote)} | 🏁 ${esc(b.dropoffNote)}</p>${b.captainName ? `<p class="font-bold">🚘 ${esc(b.captainName)}</p>` : ""}<div class="flex gap-1.5 pt-2 border-t">${b.status==="confirmed" && b.captainId ? `<button onclick="startVoiceCall('${b.captainId}','${esc(b.captainName)}')" class="flex-1 bg-sky-600 text-white py-2 rounded-xl font-extrabold">🎙️ مكالمة نت</button><a href="${waLink(b.captainPhone)}" target="_blank" class="flex-1 text-center bg-emerald-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a>` : ""}${canC ? `<button onclick="cancelBooking('${b.id}')" class="bg-red-100 text-red-700 px-4 py-2 rounded-xl font-bold">إلغاء</button>` : ""}</div></div>`;
-    }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد طلبات بعد.</div>`;
-  }
-  window.cancelBooking = async (bid) => {
-    if (!confirm("إلغاء الطلب؟")) return;
+  window.cancelB = async (bid) => {
+    if (!(await novaAsk("هل تريد إلغاء هذا الطلب؟"))) return;
     try {
       await runTransaction(db, async tx => {
-        const bRef = doc(db, "bookings", bid), bSnap = await tx.get(bRef), b = bSnap.data();
-        if (b.status === "confirmed" && b.tripId) {
-          const tRef = doc(db, "trips", b.tripId), tSnap = await tx.get(tRef);
-          if (tSnap.exists() && tSnap.data().status === "open") tx.update(tRef, { availableSeats: tSnap.data().availableSeats + b.seats, bookedSeats: Math.max(0, (tSnap.data().bookedSeats||b.seats) - b.seats) });
-        }
-        tx.update(bRef, { status:"cancelled" });
-      }); toast("تم الإلغاء");
+        const bR = doc(db,"bookings",bid), b = (await tx.get(bR)).data();
+        if (b.status==="confirmed" && b.tripId) { const tR=doc(db,"trips",b.tripId), tS=await tx.get(tR); if(tS.exists() && tS.data().status==="open") tx.update(tR,{availableSeats:tS.data().availableSeats+b.seats, bookedSeats:Math.max(0,(tS.data().bookedSeats||b.seats)-b.seats)}); }
+        tx.update(bR, { status:"cancelled" });
+      }); toast("تم إلغاء الطلب");
     } catch (e) { toast(e.message, "err"); }
   };
 
-  // الكابتن
-  function renderCaptain() {
-    const ok = !!curProf.approved, bal = getBal(curProf), stopped = bal <= STOP_BAL, canWork = ok && !stopped;
-    document.getElementById("capProfName").textContent = curProf.name;
-    document.getElementById("capProfCar").textContent = `${curProf.carModel} • ${curProf.carPlate}`;
-    const b = document.getElementById("capStatusBadge");
-    b.textContent = !ok ? "⏳ مراجعة" : stopped ? "🚫 موقوف (-2)" : "✅ مفعّل";
-    b.className = `text-xs font-bold px-3 py-1 rounded-full ${canWork ? "bg-emerald-600" : stopped ? "bg-red-600" : "bg-amber-600"}`;
-    document.getElementById("capTripsCount").textContent = curProf.completedTrips || 0;
-    document.getElementById("capWalletBalance").textContent = `${bal} د.أ`;
-    document.getElementById("capWalletBalance").className = `text-2xl font-extrabold ${stopped ? "text-red-400" : bal < 0 ? "text-amber-400" : "text-emerald-400"}`;
-    document.getElementById("capPendingBanner").classList.toggle("hidden", ok);
-    document.getElementById("capDebtBanner").classList.toggle("hidden", !(ok && stopped));
-    document.getElementById("capAddBlocked").classList.toggle("hidden", canWork);
-    document.getElementById("capAddBlocked").textContent = !ok ? "⏳ بانتظار موافقة الإدارة." : "🚫 تم إيقاف حسابك تلقائياً عند (-2 د.أ). اشحن الرصيد عبر الإدارة.";
-    document.getElementById("capAddCard").classList.toggle("hidden", !canWork);
+  // 2. الكابتن
+  window.setKT = (f) => { kFilt = f; document.getElementById("bkAct").className=`flex-1 py-2 rounded-xl text-xs font-extrabold ${f==="active"?"bg-emerald-700 text-white":"text-slate-600"}`; document.getElementById("bkPast").className=`flex-1 py-2 rounded-xl text-xs font-extrabold ${f==="past"?"bg-emerald-700 text-white":"text-slate-600"}`; renCap(); };
+  function renCap() {
+    const ok = !!uProf.approved, bal = balOf(uProf), stp = bal <= STOP_BAL, can = ok && !stp;
+    document.getElementById("kName").textContent = uProf.name; document.getElementById("kCar").textContent = `${uProf.carModel} • ${uProf.carPlate}`;
+    const s = document.getElementById("kSt"); s.textContent = !ok?"⏳ مراجعة":stp?"🚫 موقوف (-2)":"✅ مفعّل"; s.className = `text-xs font-bold px-3 py-1 rounded-full ${can?"bg-emerald-600":stp?"bg-red-600":"bg-amber-600"}`;
+    document.getElementById("kCnt").textContent = uProf.completedTrips || 0;
+    document.getElementById("kBal").textContent = `${bal} د.أ`; document.getElementById("kBal").className = `text-2xl font-extrabold ${stp?"text-red-400":bal<0?"text-amber-400":"text-emerald-400"}`;
+    document.getElementById("kPendMsg").classList.toggle("hidden", ok); document.getElementById("kDebtMsg").classList.toggle("hidden", !(ok&&stp));
+    document.getElementById("kAddBlk").classList.toggle("hidden", can); document.getElementById("kAddBlk").textContent = !ok?"⏳ بانتظار موافقة الإدارة.":"🚫 تم إيقاف حسابك عند (-2 د.أ). اشحن الرصيد عبر الإدارة.";
+    document.getElementById("kAddBox").classList.toggle("hidden", !can);
 
-    const pending = canWork ? allBookings.filter(x => x.status === "pending" && !ignoredInst.has(x.id) && (x.type === "instant" || x.captainId === curUser.uid)) : [];
-    const badge = document.getElementById("badge_capTabReqs");
-    if (badge) { badge.textContent = pending.length; badge.classList.toggle("hidden", !pending.length); }
-    if (pending.length > lastPendCount) playChime();
-    lastPendCount = pending.length;
+    const pend = can ? books.filter(x => x.status==="pending" && !skipIds.has(x.id) && (x.type==="instant" || x.captainId===uCur.uid)) : [];
+    const bg = document.getElementById("bg_kReqs"); if(bg){ bg.textContent=pend.length; bg.classList.toggle("hidden", !pend.length); }
+    if (pend.length > lastP) chime(); lastP = pend.length;
 
-    document.getElementById("capPendingList").innerHTML = pending.length ? pending.map(p => `
-      <div class="bg-white rounded-3xl shadow-md border-2 border-emerald-500 p-4 space-y-2 text-xs">
-        <div class="flex justify-between items-center"><span class="font-extrabold text-sm">${p.type==="instant" ? "⚡ " : "📋 "}${esc(p.route)}</span><span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-extrabold">${p.totalPrice} د.أ (${p.seats} مقعد)</span></div>
-        <p class="font-bold text-slate-700">👤 ${esc(p.customerName)}</p>
-        <p class="text-sky-900 bg-sky-50 px-2.5 py-1.5 rounded-xl">📍 الانطلاق: <b>${esc(p.pickupNote)}</b></p>
-        <p class="text-emerald-900 bg-emerald-50 px-2.5 py-1.5 rounded-xl">🏁 الوصول: <b>${esc(p.dropoffNote)}</b></p>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="acceptBooking('${p.id}')" class="bg-emerald-700 active:scale-95 text-white font-extrabold py-3 rounded-2xl shadow">✅ قبول فوري</button>
-          <button onclick="rejectBooking('${p.id}','${p.type}')" class="bg-red-100 text-red-700 font-extrabold py-3 rounded-2xl">${p.type==="instant" ? "تخطي" : "❌ اعتذار"}</button>
-        </div>
-      </div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد طلبات معلّقة — سيصدر صوت تنبيه فور وصول أي طلب!</div>`;
+    document.getElementById("kReqList").innerHTML = pend.length ? pend.map(p => `<div class="bg-white rounded-3xl shadow-md border-2 border-emerald-500 p-4 space-y-2 text-xs"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${p.type==="instant"?"⚡ ":"📋 "}${esc(p.route)}</span><span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-extrabold">${p.totalPrice} د.أ (${p.seats} مقعد)</span></div><p class="font-bold">👤 ${esc(p.customerName)}</p><p class="bg-sky-50 text-sky-900 px-2.5 py-1.5 rounded-xl">📍 الانطلاق: <b>${esc(p.pickupNote)}</b></p><p class="bg-emerald-50 text-emerald-900 px-2.5 py-1.5 rounded-xl">🏁 الوصول: <b>${esc(p.dropoffNote)}</b></p><div class="grid grid-cols-2 gap-2 pt-1"><button onclick="accB('${p.id}')" class="bg-emerald-700 active:scale-95 text-white font-extrabold py-3 rounded-2xl shadow">✅ قبول فوري</button><button onclick="rejB('${p.id}','${p.type}')" class="bg-red-100 text-red-700 font-extrabold py-3 rounded-2xl">${p.type==="instant"?"تخطي":"❌ اعتذار"}</button></div></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد طلبات معلّقة الآن.</div>`;
 
-    const myTrips = allTrips.filter(t => t.captainId === curUser.uid);
-    document.getElementById("captainTripsList").innerHTML = myTrips.length ? myTrips.map(t => {
-      const ps = allBookings.filter(x => x.tripId === t.id && x.status === "confirmed");
-      const st = t.status==="open" ? "مفتوحة" : t.status==="in_progress" ? "جارية" : "مكتملة";
-      const stops = [...ps.map(p => navTarget(p.pickupLat, p.pickupLng, p.pickupNote, p.fromCity)), ...ps.map(p => navTarget(p.dropoffLat, p.dropoffLng, p.dropoffNote, p.toCity))];
-      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-3">
-        <div class="flex justify-between items-center border-b pb-2"><div><span class="font-extrabold text-sm">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)}</span><p class="text-[11px] text-slate-500">🕒 ${fmtDT(t.departureTime)} • محجوز ${t.bookedSeats||0}/${t.totalSeats}</p></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${t.status==='completed'?'bg-slate-200':'bg-emerald-100 text-emerald-800'}">${st}</span></div>
-        ${ps.length > 1 && t.status !== "completed" ? `<a href="${gMultiUrl(stops)}" target="_blank" class="block text-center bg-slate-900 text-white text-xs font-extrabold py-2.5 rounded-2xl">🗺️ مسار جميع الركاب (خرائط جوجل)</a>` : ""}
-        <div class="space-y-2.5">${ps.length ? ps.map((p, i) => `<div class="bg-slate-50 p-3 rounded-2xl border text-xs space-y-2"><div class="flex justify-between font-extrabold"><span>${i+1}. 👤 ${esc(p.customerName)} (${p.seats} مقعد)</span><span class="text-emerald-700">${p.totalPrice} د.أ</span></div><p class="text-sky-900">📍 الانطلاق: <b>${esc(p.pickupNote)}</b></p><p class="text-emerald-900">🏁 الوصول: <b>${esc(p.dropoffNote)}</b></p><div class="grid grid-cols-2 gap-1.5"><a href="${gNavUrl(p.pickupLat, p.pickupLng, p.pickupNote, p.fromCity)}" target="_blank" class="text-center bg-sky-700 text-white py-2 rounded-xl font-extrabold">📍 لموقع العميل</a><a href="${gNavUrl(p.dropoffLat, p.dropoffLng, p.dropoffNote, p.toCity)}" target="_blank" class="text-center bg-emerald-700 text-white py-2 rounded-xl font-extrabold">🏁 لموقع الوصول</a><button onclick="startVoiceCall('${p.customerId}','${esc(p.customerName)}')" class="bg-slate-900 text-white py-2 rounded-xl font-extrabold">🎙️ مكالمة نت</button><a href="${waLink(p.customerPhone)}" target="_blank" class="text-center bg-green-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a></div></div>`).join("") : `<p class="text-xs text-slate-400">بانتظار قبول الركاب...</p>`}</div>
-        ${t.status !== "completed" ? `<div class="flex gap-2 pt-1">${t.status==="open" ? `<button onclick="updateTripStatus('${t.id}','in_progress')" class="flex-1 bg-amber-500 text-white text-xs font-extrabold py-2.5 rounded-2xl">🚀 انطلاق</button>` : ""}<button onclick="completeTrip('${t.id}')" class="flex-1 bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-2xl">✅ إنهاء الرحلة</button></div>` : `<p class="text-xs text-emerald-700 font-bold">✓ رحلة مكتملة</p>`}
-      </div>`;
-    }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات نشطة.</div>`;
+    const myT = trips.filter(t => t.captainId===uCur.uid && (kFilt==="active" ? t.status!=="completed" : t.status==="completed"));
+    document.getElementById("kTripList").innerHTML = myT.length ? myT.map(t => {
+      const a = pInfo(t.fromId||t.fromCity), b = pInfo(t.toId||t.toCity), ps = books.filter(x => x.tripId===t.id && x.status==="confirmed");
+      const st = t.status==="open"?"مفتوحة":t.status==="in_progress"?"جارية":"مكتملة";
+      const stops = [...ps.map(p=>nTgt(p.pickupLat,p.pickupLng,p.pickupNote,p.fromCity)), ...ps.map(p=>nTgt(p.dropoffLat,p.dropoffLng,p.dropoffNote,p.toCity))];
+      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-3"><div class="flex justify-between items-center border-b pb-2"><div><span class="font-extrabold text-sm">${esc(a.n)} ⬅️ ${esc(b.n)}</span><p class="text-[11px] text-slate-500">🕒 ${fDT(t.departureTime)} • محجوز ${t.bookedSeats||0}/${t.totalSeats}</p></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${t.status==='completed'?'bg-slate-200':'bg-emerald-100 text-emerald-800'}">${st}</span></div>${ps.length>1&&t.status!=="completed"?`<a href="${gMulti(stops)}" target="_blank" class="block text-center bg-slate-900 text-white text-xs font-extrabold py-2.5 rounded-2xl">🗺️ مسار جميع الركاب (خرائط جوجل)</a>`:""}<div class="space-y-2">${ps.length?ps.map((p,i)=>`<div class="bg-slate-50 p-3 rounded-2xl border text-xs space-y-2"><div class="flex justify-between font-extrabold"><span>${i+1}. 👤 ${esc(p.customerName)} (${p.seats} مقعد)</span><span class="text-emerald-700">${p.totalPrice} د.أ</span></div><p class="text-sky-900">📍 الانطلاق: <b>${esc(p.pickupNote)}</b></p><p class="text-emerald-900">🏁 الوصول: <b>${esc(p.dropoffNote)}</b></p><div class="grid grid-cols-2 gap-1.5"><a href="${gNav(p.pickupLat,p.pickupLng,p.pickupNote,p.fromCity)}" target="_blank" class="text-center bg-sky-700 text-white py-2 rounded-xl font-extrabold">📍 لموقع العميل</a><a href="${gNav(p.dropoffLat,p.dropoffLng,p.dropoffNote,p.toCity)}" target="_blank" class="text-center bg-emerald-700 text-white py-2 rounded-xl font-extrabold">🏁 لموقع الوصول</a><button onclick="callNet('${p.customerId}','${esc(p.customerName)}')" class="bg-slate-900 text-white py-2 rounded-xl font-extrabold">🎙️ مكالمة نت</button><a href="${wa(p.customerPhone)}" target="_blank" class="text-center bg-green-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a></div></div>`).join(""):`<p class="text-xs text-slate-400">بانتظار الركاب...</p>`}</div>${t.status!=="completed"?`<div class="flex gap-2 pt-1">${t.status==="open"?`<button onclick="setSt('${t.id}','in_progress')" class="flex-1 bg-amber-500 text-white text-xs font-extrabold py-2.5 rounded-2xl">🚀 انطلاق</button>`:""}<button onclick="doneTrip('${t.id}')" class="flex-1 bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-2xl">✅ إنهاء الرحلة</button></div>`:`<p class="text-xs text-emerald-700 font-bold">✓ رحلة مكتملة</p>`}</div>`;
+    }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات في هذا القسم.</div>`;
   }
-
-  window.acceptBooking = async (bid) => {
-    if (getBal(curProf) <= STOP_BAL) return toast("حسابك موقوف عند -2 د.أ — اشحن الرصيد", "err");
+  window.accB = async (bid) => {
+    if (balOf(uProf) <= STOP_BAL) return toast("حسابك موقوف عند -2 د.أ", "err");
     try {
       await runTransaction(db, async tx => {
-        const bRef = doc(db, "bookings", bid), bSnap = await tx.get(bRef);
-        if (!bSnap.exists() || bSnap.data().status !== "pending") throw new Error("تم أخذ الطلب من كابتن آخر أو إلغاؤه");
-        const b = bSnap.data();
+        const bR = doc(db,"bookings",bid), bS = await tx.get(bR);
+        if (!bS.exists() || bS.data().status!=="pending") throw new Error("تم أخذ الطلب أو إلغاؤه");
+        const b = bS.data();
         if (b.tripId) {
-          const tRef = doc(db, "trips", b.tripId), tSnap = await tx.get(tRef);
-          if (!tSnap.exists() || tSnap.data().availableSeats < b.seats) throw new Error("المقاعد غير كافية في هذه الرحلة");
-          tx.update(tRef, { availableSeats: tSnap.data().availableSeats - b.seats, bookedSeats: (tSnap.data().bookedSeats||0) + b.seats });
-          tx.update(bRef, { status:"confirmed", captainId:curUser.uid, captainName:curProf.name, captainPhone:curProf.phone });
+          const tR = doc(db,"trips",b.tripId), tS = await tx.get(tR);
+          if (!tS.exists() || tS.data().availableSeats < b.seats) throw new Error("المقاعد غير كافية");
+          tx.update(tR, { availableSeats:tS.data().availableSeats-b.seats, bookedSeats:(tS.data().bookedSeats||0)+b.seats });
+          tx.update(bR, { status:"confirmed", captainId:uCur.uid, captainName:uProf.name, captainPhone:uProf.phone });
         } else {
-          const tRef = doc(collection(db, "trips")), seatsCap = Math.max(4, b.seats);
-          tx.set(tRef, { captainId:curUser.uid, captainName:curProf.name, captainPhone:curProf.phone, carModel:curProf.carModel, carPlate:curProf.carPlate, fromCity:b.fromCity, toCity:b.toCity, totalSeats:seatsCap, availableSeats:seatsCap - b.seats, bookedSeats:b.seats, departureTime:b.departureTime, notes:"رحلة فورية نشطة", status:"open", createdAt:serverTimestamp() });
-          tx.update(bRef, { status:"confirmed", tripId:tRef.id, captainId:curUser.uid, captainName:curProf.name, captainPhone:curProf.phone });
+          const tR = doc(collection(db,"trips")), cap = Math.max(4, b.seats);
+          tx.set(tR, { captainId:uCur.uid, captainName:uProf.name, captainPhone:uProf.phone, carModel:uProf.carModel, carPlate:uProf.carPlate, fromId:b.fromId||"irbid", toId:b.toId||"zarqa", fromCity:b.fromCity, toCity:b.toCity, totalSeats:cap, availableSeats:cap-b.seats, bookedSeats:b.seats, departureTime:b.departureTime, notes:"رحلة فورية", status:"open", createdAt:serverTimestamp() });
+          tx.update(bR, { status:"confirmed", tripId:tR.id, captainId:uCur.uid, captainName:uProf.name, captainPhone:uProf.phone });
         }
-      });
-      toast("تم قبول الطلب فوراً! افتح رحلاتي للتوجه للعميل 🚗"); window.switchTab("capTabTrips");
+      }); toast("✅ تم القبول الفوري!"); window.goTab("kTrips");
     } catch (e) { toast(e.message, "err"); }
   };
-  window.rejectBooking = async (bid, type) => {
-    if (type === "instant") { ignoredInst.add(bid); renderCaptain(); return toast("تم تخطي الطلب"); }
-    await updateDoc(doc(db, "bookings", bid), { status:"rejected" }); toast("تم الاعتذار عن الطلب");
-  };
-  document.getElementById("createTripForm").addEventListener("submit", async (e) => {
+  window.rejB = async (bid, t) => { if(t==="instant"){ skipIds.add(bid); renCap(); return toast("تم التخطي"); } await updateDoc(doc(db,"bookings",bid),{status:"rejected"}); toast("تم الاعتذار"); };
+  document.getElementById("tripForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (getBal(curProf) <= STOP_BAL) return toast("حسابك موقوف عند -2 د.أ", "err");
-    const fromCity = document.getElementById("tripFrom").value, toCity = document.getElementById("tripTo").value;
-    if (fromCity === toCity) return toast("اختر محافظتين مختلفتين!", "err");
+    if (balOf(uProf) <= STOP_BAL) return toast("حسابك موقوف عند -2 د.أ", "err");
+    const a = pInfo(document.getElementById("tFrom").value), b = pInfo(document.getElementById("tTo").value);
+    if (a.g === b.g) return toast("اختر محافظتين مختلفتين!", "err");
     try {
-      const totalSeats = parseInt(document.getElementById("tripSeats").value, 10);
-      await addDoc(collection(db, "trips"), { captainId:curUser.uid, captainName:curProf.name, captainPhone:curProf.phone, carModel:curProf.carModel, carPlate:curProf.carPlate, fromCity, toCity, totalSeats, availableSeats:totalSeats, bookedSeats:0, departureTime:document.getElementById("tripTime").value, notes:document.getElementById("tripNotes").value.trim(), status:"open", createdAt:serverTimestamp() });
-      document.getElementById("createTripForm").reset(); toast("تم نشر الرحلة في الجدول 🚗"); window.switchTab("capTabTrips");
+      const s = parseInt(document.getElementById("tSeats").value,10), dt = `${document.getElementById("tDate").value}T${document.getElementById("tHour").value}`;
+      await addDoc(collection(db,"trips"), { captainId:uCur.uid, captainName:uProf.name, captainPhone:uProf.phone, carModel:uProf.carModel, carPlate:uProf.carPlate, fromId:a.id, toId:b.id, fromCity:a.g, toCity:b.g, totalSeats:s, availableSeats:s, bookedSeats:0, departureTime:dt, notes:document.getElementById("tNote").value.trim(), status:"open", createdAt:serverTimestamp() });
+      document.getElementById("tripForm").reset(); toast("تم نشر الرحلة في الجدول 🚗"); window.goTab("kTrips");
     } catch (err) { toast(err.message, "err"); }
   });
-  window.updateTripStatus = async (id, status) => { await updateDoc(doc(db, "trips", id), { status }); toast("تم تحديث الحالة"); };
-  window.completeTrip = async (id) => {
-    if (!confirm("تأكيد إنهاء الرحلة؟")) return;
+  window.setSt = async (id, status) => { await updateDoc(doc(db,"trips",id),{status}); toast("تم تحديث الحالة"); };
+  window.doneTrip = async (id) => {
+    if (!(await novaAsk("تأكيد إنهاء الرحلة؟"))) return;
     try {
-      let finalBal = 0;
+      let nb = 0;
       await runTransaction(db, async tx => {
-        const tr = doc(db, "trips", id), ur = doc(db, "users", curUser.uid), ts = await tx.get(tr), us = await tx.get(ur);
-        if (ts.data().status === "completed") throw new Error("الرحلة منتهية مسبقاً");
-        finalBal = getBal(us.data()) - DEDUCT;
-        tx.update(tr, { status:"completed" });
-        tx.update(ur, { completedTrips:(us.data().completedTrips||0) + 1, walletBalance:finalBal });
+        const tR=doc(db,"trips",id), uR=doc(db,"users",uCur.uid), tS=await tx.get(tR), uS=await tx.get(uR);
+        if (tS.data().status==="completed") throw new Error("الرحلة منتهية مسبقاً");
+        nb = balOf(uS.data()) - DEDUCT; tx.update(tR,{status:"completed"}); tx.update(uR,{completedTrips:(uS.data().completedTrips||0)+1, walletBalance:nb});
       });
-      toast(finalBal <= STOP_BAL ? "انتهت الرحلة — وصل الرصيد إلى -2 د.أ وتم إيقاف الحساب" : "تم إنهاء الرحلة ✅", finalBal <= STOP_BAL ? "err" : "ok");
+      toast(nb<=STOP_BAL?"انتهت الرحلة — وصل الرصيد إلى -2 د.أ وتم إيقاف الحساب":"تم إنهاء الرحلة ✅", nb<=STOP_BAL?"err":"ok");
     } catch (e) { toast(e.message, "err"); }
   };
 
-  // الإدارة + التسعيرة والخصومات
-  function fillPricingForm() {
-    ["irbid_amman","villages_amman","irbid_zarqa","villages_zarqa","irbid_mafraq","villages_mafraq","amman_zarqa","amman_mafraq","zarqa_mafraq"].forEach(k => { const el = document.getElementById("pr_"+k); if (el) el.value = pricing[k]; });
-    document.getElementById("pr_discOn").checked = !!pricing.discOn;
-    document.getElementById("pr_discType").value = pricing.discType || "fixed";
-    document.getElementById("pr_discVal").value = pricing.discVal ?? 0;
-    document.getElementById("pr_discTitle").value = pricing.discTitle || "";
-    document.getElementById("pr_promoCode").value = pricing.promoCode || "";
-    document.getElementById("pr_promoVal").value = pricing.promoVal ?? 0;
+  // 3. الإدارة
+  function fillPr() {
+    ["irbid_amman","villages_amman","irbid_zarqa","villages_zarqa","irbid_mafraq","villages_mafraq","amman_zarqa","amman_mafraq","zarqa_mafraq"].forEach(k => { document.getElementById("p_"+k).value = PR[k]; });
+    document.getElementById("p_discOn").checked = !!PR.discOn; document.getElementById("p_discType").value = PR.discType||"fixed";
+    document.getElementById("p_discVal").value = PR.discVal??0; document.getElementById("p_discTitle").value = PR.discTitle||"";
+    document.getElementById("p_promoCode").value = PR.promoCode||""; document.getElementById("p_promoVal").value = PR.promoVal??0;
   }
-  window.saveAdminPricing = async () => {
+  window.savePrice = async () => {
     try {
-      const data = {
-        irbid_amman: Number(document.getElementById("pr_irbid_amman").value)||5, villages_amman: Number(document.getElementById("pr_villages_amman").value)||5,
-        irbid_zarqa: Number(document.getElementById("pr_irbid_zarqa").value)||3, villages_zarqa: Number(document.getElementById("pr_villages_zarqa").value)||3.5,
-        irbid_mafraq: Number(document.getElementById("pr_irbid_mafraq").value)||2.5, villages_mafraq: Number(document.getElementById("pr_villages_mafraq").value)||3,
-        amman_zarqa: Number(document.getElementById("pr_amman_zarqa").value)||2.5, amman_mafraq: Number(document.getElementById("pr_amman_mafraq").value)||4,
-        zarqa_mafraq: Number(document.getElementById("pr_zarqa_mafraq").value)||3,
-        discOn: document.getElementById("pr_discOn").checked, discType: document.getElementById("pr_discType").value,
-        discVal: Number(document.getElementById("pr_discVal").value)||0, discTitle: document.getElementById("pr_discTitle").value.trim(),
-        promoCode: document.getElementById("pr_promoCode").value.trim().toUpperCase(), promoVal: Number(document.getElementById("pr_promoVal").value)||0,
-        updatedAt: serverTimestamp()
-      };
-      await setDoc(doc(db, "settings", "pricing"), data);
-      toast("تم تحديث التسعيرة والخصومات عند جميع المستخدمين فوراً ✅");
+      await setDoc(doc(db,"settings","pricing"), {
+        irbid_amman:Number(document.getElementById("p_irbid_amman").value)||5, villages_amman:Number(document.getElementById("p_villages_amman").value)||5,
+        irbid_zarqa:Number(document.getElementById("p_irbid_zarqa").value)||3, villages_zarqa:Number(document.getElementById("p_villages_zarqa").value)||3.5,
+        irbid_mafraq:Number(document.getElementById("p_irbid_mafraq").value)||2.5, villages_mafraq:Number(document.getElementById("p_villages_mafraq").value)||3,
+        amman_zarqa:Number(document.getElementById("p_amman_zarqa").value)||2.5, amman_mafraq:Number(document.getElementById("p_amman_mafraq").value)||4, zarqa_mafraq:Number(document.getElementById("p_zarqa_mafraq").value)||3,
+        discOn:document.getElementById("p_discOn").checked, discType:document.getElementById("p_discType").value, discVal:Number(document.getElementById("p_discVal").value)||0,
+        discTitle:document.getElementById("p_discTitle").value.trim(), promoCode:document.getElementById("p_promoCode").value.trim().toUpperCase(), promoVal:Number(document.getElementById("p_promoVal").value)||0, updatedAt:serverTimestamp()
+      }); toast("تم حفظ التسعيرة والخصومات فوراً ✅");
     } catch (e) { toast(e.message, "err"); }
   };
-  function renderAdmin() {
-    const caps = allUsers.filter(u => u.role === "captain"), custs = allUsers.filter(u => u.role === "customer");
-    document.getElementById("admCompletedTrips").textContent = allTrips.filter(t => t.status === "completed").length;
-    document.getElementById("admUnpaidComm").textContent = `${caps.reduce((s, c) => s + (getBal(c) < 0 ? Math.abs(getBal(c)) : 0), 0)} د.أ`;
-    document.getElementById("admPaidComm").textContent = `${caps.reduce((s, c) => s + (c.totalPaid || c.paidCommission || 0), 0)} د.أ`;
-    document.getElementById("admUsersCount").textContent = `${caps.length} / ${custs.length}`;
-    document.getElementById("adminCaptainsList").innerHTML = caps.length ? caps.map(c => {
-      const bal = getBal(c), stopped = bal <= STOP_BAL;
-      return `<div class="bg-white p-4 rounded-3xl border shadow-sm space-y-2.5 text-xs"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(c.name)} ${stopped ? '<span class="text-red-600 text-[11px]">(موقوف -2)</span>' : ''}</span><a href="tel:${c.phone}" dir="ltr" class="text-blue-600 font-bold">${esc(c.phone)}</a></div><p class="text-slate-600">🚘 ${esc(c.carModel)} (${esc(c.carPlate)}) • رحلات: <b>${c.completedTrips||0}</b></p><p class="font-bold">الرصيد: <span dir="ltr" class="${stopped?'text-red-600':'text-emerald-700'}">${bal} د.أ</span> • محصّل: ${c.totalPaid||c.paidCommission||0} د.أ</p><div class="grid grid-cols-3 gap-1.5 pt-1"><button onclick="toggleCaptainApproval('${c.id}',${!c.approved})" class="py-2 rounded-2xl font-extrabold text-white ${c.approved?'bg-amber-600':'bg-emerald-700'}">${c.approved?"إيقاف":"✅ تفعيل"}</button><button onclick="topUpCaptainBalance('${c.id}',${bal},${c.totalPaid||c.paidCommission||0})" class="py-2 rounded-2xl font-extrabold bg-emerald-700 text-white">➕ شحن</button>${bal < 0 ? `<button onclick="settleCaptainBalance('${c.id}',${bal},${c.totalPaid||c.paidCommission||0})" class="py-2 rounded-2xl font-extrabold bg-slate-900 text-white">تصفير (0)</button>` : `<div></div>`}</div></div>`;
+  function renAdmin() {
+    const caps = users.filter(u=>u.role==="captain"), custs = users.filter(u=>u.role==="customer");
+    document.getElementById("aDone").textContent = trips.filter(t=>t.status==="completed").length;
+    document.getElementById("aDue").textContent = `${caps.reduce((s,c)=>s+(balOf(c)<0?Math.abs(balOf(c)):0),0)} د.أ`;
+    document.getElementById("aPaid").textContent = `${caps.reduce((s,c)=>s+(c.totalPaid||c.paidCommission||0),0)} د.أ`;
+    document.getElementById("aUsr").textContent = `${caps.length} / ${custs.length}`;
+    document.getElementById("aCapList").innerHTML = caps.length ? caps.map(c => {
+      const b = balOf(c), stp = b<=STOP_BAL;
+      return `<div class="bg-white p-4 rounded-3xl border shadow-sm space-y-2 text-xs"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(c.name)} ${stp?'<span class="text-red-600 text-[11px]">(موقوف -2)</span>':''}</span><a href="tel:${c.phone}" dir="ltr" class="text-blue-600 font-bold">${esc(c.phone)}</a></div><p class="text-slate-600">🚘 ${esc(c.carModel)} (${esc(c.carPlate)}) • رحلات: <b>${c.completedTrips||0}</b></p><p class="font-bold">الرصيد: <span dir="ltr" class="${stp?'text-red-600':'text-emerald-700'}">${b} د.أ</span> • محصّل: ${c.totalPaid||c.paidCommission||0} د.أ</p><div class="grid grid-cols-3 gap-1.5 pt-1"><button onclick="togCap('${c.id}',${!c.approved})" class="py-2 rounded-2xl font-extrabold text-white ${c.approved?'bg-amber-600':'bg-emerald-700'}">${c.approved?"إيقاف":"✅ تفعيل"}</button><button onclick="topUp('${c.id}',${b},${c.totalPaid||c.paidCommission||0})" class="py-2 rounded-2xl font-extrabold bg-emerald-700 text-white">➕ شحن</button>${b<0?`<button onclick="zeroB('${c.id}',${b},${c.totalPaid||c.paidCommission||0})" class="py-2 rounded-2xl font-extrabold bg-slate-900 text-white">تصفير</button>`:`<div></div>`}</div></div>`;
     }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا يوجد كباتن بعد.</div>`;
-    document.getElementById("adminTripsList").innerHTML = allTrips.length ? allTrips.map(t => `<div class="bg-white p-3.5 rounded-3xl border shadow-sm flex justify-between items-center text-xs"><div><p class="font-extrabold text-sm">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)} (${t.bookedSeats||0}/${t.totalSeats})</p><p class="text-slate-500">${esc(t.captainName)} • ${t.status} • ${fmtDT(t.departureTime)}</p></div><button onclick="deleteTripAdmin('${t.id}')" class="bg-red-100 text-red-700 px-3 py-2 rounded-xl font-bold">حذف</button></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات.</div>`;
+    document.getElementById("aTripList").innerHTML = trips.length ? trips.map(t => { const a=pInfo(t.fromId||t.fromCity), b=pInfo(t.toId||t.toCity); return `<div class="bg-white p-3.5 rounded-3xl border shadow-sm flex justify-between items-center text-xs"><div><p class="font-extrabold text-sm">${esc(a.n)} ⬅️ ${esc(b.n)} (${t.bookedSeats||0}/${t.totalSeats})</p><p class="text-slate-500">${esc(t.captainName)} • ${t.status} • ${fDT(t.departureTime)}</p></div><button onclick="delT('${t.id}')" class="bg-red-100 text-red-700 px-3 py-2 rounded-xl font-bold">حذف</button></div>`; }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات.</div>`;
   }
-  window.toggleCaptainApproval = async (id, ok) => { await updateDoc(doc(db, "users", id), { approved:ok }); toast(ok ? "تم تفعيل الكابتن ✅" : "تم الإيقاف"); };
-  window.settleCaptainBalance = async (id, bal, paid) => { const due = Math.abs(bal); if (!confirm(`استلام ${due} د.أ وتصفير الرصيد؟`)) return; await updateDoc(doc(db, "users", id), { walletBalance:0, commissionDue:0, totalPaid:paid+due }); toast("تم تصفير الرصيد ✅"); };
-  window.topUpCaptainBalance = async (id, bal, paid) => { const amt = parseFloat(prompt("مبلغ الشحن بالدينار الأردني:", "5")); if (!amt || amt <= 0) return; await updateDoc(doc(db, "users", id), { walletBalance:bal+amt, commissionDue:0, totalPaid:paid+amt }); toast(`تم شحن ${amt} د.أ 💰`); };
-  window.deleteTripAdmin = async (id) => { if (!confirm("حذف الرحلة نهائياً؟")) return; await deleteDoc(doc(db, "trips", id)); toast("تم الحذف"); };
+  window.togCap = async (id, ok) => { await updateDoc(doc(db,"users",id),{approved:ok}); toast(ok?"تم تفعيل الكابتن ✅":"تم الإيقاف"); };
+  window.zeroB = async (id, b, p) => { const d=Math.abs(b); if(!(await novaAsk(`تأكيد استلام ${d} د.أ وتصفير الرصيد؟`))) return; await updateDoc(doc(db,"users",id),{walletBalance:0,commissionDue:0,totalPaid:p+d}); toast("تم تصفير الرصيد ✅"); };
+  window.topUp = async (id, b, p) => { const v=await novaAsk("أدخل مبلغ الشحن بالدينار الأردني:", true, "5"), amt=parseFloat(v); if(!amt||amt<=0) return; await updateDoc(doc(db,"users",id),{walletBalance:b+amt,commissionDue:0,totalPaid:p+amt}); toast(`تم شحن ${amt} د.أ 💰`); };
+  window.delT = async (id) => { if(!(await novaAsk("حذف الرحلة نهائياً؟"))) return; await deleteDoc(doc(db,"trips",id)); toast("تم الحذف"); };
 </script>
 </body>
 </html>
