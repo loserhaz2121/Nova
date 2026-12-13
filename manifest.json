@@ -1,1 +1,13 @@
-
+{
+  "name": "نوفا - Nova لتوصيل الركاب في الأردن",
+  "short_name": "Nova نوفا",
+  "description": "توصيل ركاب بين إربد وعمّان والزرقاء والمفرق - 5 دنانير للراكب",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#007A3D",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [{ "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
