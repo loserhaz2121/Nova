@@ -52,7 +52,6 @@
         <p id="fareBadge" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 inline-block px-3 py-1 rounded-full">الأجرة الموحدة: 5 دنانير لكل راكب</p>
       </div>
 
-      <!-- يظهر فقط عند فتح الرابط العام ويختفي تلقائياً داخل التطبيقات الثلاثة المنفصلة -->
       <div id="portalSwitcher" class="grid grid-cols-3 gap-2">
         <button type="button" onclick="selectPortal('customer')" id="btnPort_customer" class="portal-active border-2 rounded-2xl py-2.5 text-center transition"><div class="text-lg">👤</div><div class="text-xs font-extrabold">العميل</div></button>
         <button type="button" onclick="selectPortal('captain')" id="btnPort_captain" class="border-2 border-slate-200 text-slate-600 rounded-2xl py-2.5 text-center transition"><div class="text-lg">🚘</div><div class="text-xs font-extrabold">الكابتن</div></button>
@@ -74,7 +73,6 @@
         <button type="submit" id="authSubmitBtn" class="w-full bg-emerald-700 active:scale-95 transition text-white font-extrabold py-3.5 rounded-2xl shadow-lg">دخول</button>
       </form>
       <button onclick="toggleAuthMode()" id="toggleAuthBtn" class="w-full text-xs text-emerald-700 font-extrabold py-1">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
-      <p id="adminHint" class="hidden text-[11px] text-center text-slate-400">للدخول أول مرة: سجّل حساباً من تطبيق الركاب ثم عدّل role إلى admin في Firebase.</p>
     </section>
 
     <!-- 1. واجهة العميل -->
@@ -222,6 +220,7 @@
 
   if (typeof firebaseConfig === "undefined") alert("⚠️ تأكد من وجود ملف config.js الصحيح على GitHub!");
 
+  const ADMIN_EMAIL = "0799033446@nova-jo.app";
   const FARE = 5, DEDUCT_PER_TRIP = 1, STOP_BALANCE = -2;
   const CITIES = { "إربد":{lat:32.5568,lng:35.8469}, "عمّان":{lat:31.9539,lng:35.9106}, "الزرقاء":{lat:32.0608,lng:36.0942}, "المفرق":{lat:32.3429,lng:36.2080} };
   const STUN = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
@@ -252,7 +251,6 @@
     return `${c}@nova-jo.app`;
   }
 
-  // تهيئة الواجهة المنفصلة لكل تطبيق APK
   window.selectPortal = (p) => {
     selectedPortal = p;
     ["customer", "captain", "admin"].forEach(k => {
@@ -267,7 +265,6 @@
     document.getElementById("registerFields").classList.toggle("hidden", !isReg);
     document.getElementById("captainExtraFields").classList.toggle("hidden", !(isReg && selectedPortal === "captain"));
     document.getElementById("toggleAuthBtn").classList.toggle("hidden", selectedPortal === "admin");
-    document.getElementById("adminHint").classList.toggle("hidden", selectedPortal !== "admin");
     document.getElementById("fareBadge").classList.toggle("hidden", selectedPortal === "admin");
     document.getElementById("authTitle").textContent = isReg ? `إنشاء حساب — ${names[selectedPortal]}` : `دخول — ${names[selectedPortal]}`;
     document.getElementById("authSubmitBtn").textContent = isReg ? "إنشاء الحساب" : "دخول";
@@ -285,9 +282,7 @@
     document.getElementById("headerTitle").innerHTML = titles[lockedPortal][0];
     document.getElementById("headerSub").textContent = titles[lockedPortal][1];
     window.selectPortal(lockedPortal);
-  } else {
-    updateAuthUI();
-  }
+  } else updateAuthUI();
 
   // مكالمات النت WebRTC
   function cleanupCall() {
@@ -432,7 +427,7 @@
     if (tabId === "capTabAdd" && curProf?.approved && getBal(curProf) > STOP_BALANCE) setTimeout(() => capMap ? capMap.invalidateSize() : centerCaptainMap(), 200);
   };
 
-  // الدخول والتسجيل
+  // الدخول والتسجيل (مع التفعيل التلقائي لرقم الإدارة 0799033446)
   document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
@@ -445,7 +440,23 @@
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
         await setDoc(doc(db, "users", cred.user.uid), { name, phone, role, carModel: role === "captain" ? carModel : "", carPlate: role === "captain" ? carPlate : "", approved: role === "customer", completedTrips: 0, walletBalance: 0, totalPaid: 0, createdAt: serverTimestamp() });
         toast("أهلاً بك في نوفا! 🎉");
-      } else { await signInWithEmailAndPassword(auth, email, pass); }
+      } else {
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } catch (err) {
+          if (email === ADMIN_EMAIL && (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found")) {
+            try {
+              const cred = await createUserWithEmailAndPassword(auth, email, pass);
+              await setDoc(doc(db, "users", cred.user.uid), { name: "إدارة نوفا", phone: "0799033446", role: "admin", carModel: "", carPlate: "", approved: true, completedTrips: 0, walletBalance: 0, totalPaid: 0, createdAt: serverTimestamp() });
+              toast("تم تفعيل حساب الإدارة والدخول بنجاح 🛡️");
+              return;
+            } catch (e2) {
+              return toast(e2.code === "auth/email-already-in-use" ? "كلمة المرور غير صحيحة" : e2.message, "err");
+            }
+          }
+          throw err;
+        }
+      }
     } catch (err) { toast(err.message.includes("invalid-credential") ? "رقم الهاتف أو كلمة المرور خطأ" : err.message, "err"); }
   });
   window.handleLogout = async () => { cleanupCall(); unsubs.forEach(u => u()); unsubs = []; await signOut(auth); toast("تم تسجيل الخروج"); };
@@ -458,17 +469,23 @@
     if (!user) { curUser = null; curProf = null; document.getElementById("authSection").classList.remove("hidden"); return; }
 
     curUser = user;
-    const snap = await getDoc(doc(db, "users", user.uid));
-    if (!snap.exists()) return handleLogout();
+    let snap = await getDoc(doc(db, "users", user.uid));
+
+    if (user.email === ADMIN_EMAIL) {
+      if (!snap.exists() || snap.data().role !== "admin") {
+        await setDoc(doc(db, "users", user.uid), { name: snap.exists() ? (snap.data().name || "إدارة نوفا") : "إدارة نوفا", phone: "0799033446", role: "admin", carModel: "", carPlate: "", approved: true, completedTrips: 0, walletBalance: 0, totalPaid: 0, createdAt: serverTimestamp() }, { merge: true });
+        snap = await getDoc(doc(db, "users", user.uid));
+      }
+    } else if (!snap.exists()) {
+      await new Promise(r => setTimeout(r, 600));
+      snap = await getDoc(doc(db, "users", user.uid));
+      if (!snap.exists()) return handleLogout();
+    }
+
     curProf = { id: snap.id, ...snap.data() };
 
-    // التحقق من مطابقة نوع الحساب للتطبيق المفتوح
     if (lockedPortal && curProf.role !== lockedPortal) {
-      const msgs = {
-        admin: "هذا الحساب ليس حساب إدارة — عدّل role إلى admin في Firebase",
-        captain: "هذا تطبيق الكباتن فقط — استخدم رقم حساب كابتن",
-        customer: "هذا تطبيق الركاب فقط — استخدم تطبيق الكابتن أو الإدارة"
-      };
+      const msgs = { admin: "هذا التطبيق خاص بالإدارة فقط", captain: "هذا تطبيق الكباتن فقط", customer: "هذا تطبيق الركاب فقط" };
       toast(msgs[lockedPortal], "err");
       await signOut(auth);
       return;
