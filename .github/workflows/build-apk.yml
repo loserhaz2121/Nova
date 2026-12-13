@@ -1,4 +1,4 @@
-name: Build Nova APK
+name: Build 3 Nova APKs
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 jobs:
-  build-apk:
+  build-apks:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -23,15 +23,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build & Sign Nova.apk
+      - name: Build 3 Separate APKs (Customer, Captain, Admin)
         run: |
           set -e
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BT_DIR=$(ls -d "$SDK"/build-tools/* | sort -V | tail -n 1)
           PLAT_DIR=$(ls -d "$SDK"/platforms/android-* | sort -V | tail -n 1)
           ANDROID_JAR="$PLAT_DIR/android.jar"
-
-          mkdir -p build/res/mipmap-xxxhdpi build/src/jo/nova/app build/gen build/obj
 
           if [ ! -s logo.svg ]; then
             cat <<'EOF' > logo.svg
@@ -40,12 +38,26 @@ jobs:
           fi
 
           sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
-          rsvg-convert -w 192 -h 192 logo.svg -o build/res/mipmap-xxxhdpi/ic_launcher.png
+          rsvg-convert -w 192 -h 192 logo.svg -o /tmp/ic_launcher.png
 
-          cat <<'EOF' > build/AndroidManifest.xml
+          keytool -genkeypair -keystore /tmp/nova.jks -alias nova -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass nova1234 -keypass nova1234 -dname "CN=Nova Jordan,O=Nova,C=JO"
+
+          build_one_apk() {
+            local PKG="$1"
+            local LABEL="$2"
+            local APP_URL="$3"
+            local OUT_APK="$4"
+            local PKG_PATH="${PKG//.//}"
+
+            rm -rf build
+            mkdir -p "build/res/mipmap-xxxhdpi" "build/src/$PKG_PATH" build/gen build/obj
+            cp /tmp/ic_launcher.png build/res/mipmap-xxxhdpi/ic_launcher.png
+
+            cat <<EOF > build/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-              package="jo.nova.app"
+              package="$PKG"
               android:versionCode="1"
               android:versionName="1.0">
               <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
@@ -55,7 +67,7 @@ jobs:
               <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
               <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
               <application
-                  android:label="Nova نوفا"
+                  android:label="$LABEL"
                   android:icon="@mipmap/ic_launcher"
                   android:usesCleartextTraffic="false"
                   android:theme="@android:style/Theme.Material.NoActionBar">
@@ -72,8 +84,8 @@ jobs:
           </manifest>
           EOF
 
-          cat <<'EOF' > build/src/jo/nova/app/MainActivity.java
-          package jo.nova.app;
+            cat <<EOF > "build/src/$PKG_PATH/MainActivity.java"
+          package $PKG;
 
           import android.Manifest;
           import android.app.Activity;
@@ -92,7 +104,7 @@ jobs:
 
           public class MainActivity extends Activity {
               private WebView webView;
-              private static final String APP_URL = "https://loserhaz2121.github.io/Nova/";
+              private static final String APP_URL = "$APP_URL";
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -172,24 +184,28 @@ jobs:
           }
           EOF
 
-          "$BT_DIR/aapt2" compile --dir build/res -o build/res.zip
-          "$BT_DIR/aapt2" link -o build/unsigned.apk -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --java build/gen --min-sdk-version 23 --target-sdk-version 34 build/res.zip
-          javac -Xlint:-options -source 8 -target 8 -classpath "$ANDROID_JAR" -d build/obj $(find build/gen build/src -name "*.java")
-          "$BT_DIR/d8" --release --min-api 23 --lib "$ANDROID_JAR" --output build $(find build/obj -name "*.class")
-          (cd build && zip -u unsigned.apk classes.dex)
-          "$BT_DIR/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
+            "$BT_DIR/aapt2" compile --dir build/res -o build/res.zip
+            "$BT_DIR/aapt2" link -o build/unsigned.apk -I "$ANDROID_JAR" --manifest build/AndroidManifest.xml --java build/gen --min-sdk-version 23 --target-sdk-version 34 build/res.zip
+            javac -Xlint:-options -source 8 -target 8 -classpath "$ANDROID_JAR" -d build/obj $(find build/gen build/src -name "*.java")
+            "$BT_DIR/d8" --release --min-api 23 --lib "$ANDROID_JAR" --output build $(find build/obj -name "*.class")
+            (cd build && zip -u unsigned.apk classes.dex)
+            "$BT_DIR/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
+            "$BT_DIR/apksigner" sign --ks /tmp/nova.jks --ks-key-alias nova --ks-pass pass:nova1234 --key-pass pass:nova1234 --out "$OUT_APK" build/aligned.apk
+            "$BT_DIR/apksigner" verify "$OUT_APK"
+          }
 
-          keytool -genkeypair -keystore build/nova.jks -alias nova -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass nova1234 -keypass nova1234 -dname "CN=Nova Jordan,O=Nova,C=JO"
-          "$BT_DIR/apksigner" sign --ks build/nova.jks --ks-key-alias nova --ks-pass pass:nova1234 --key-pass pass:nova1234 --out Nova.apk build/aligned.apk
-          "$BT_DIR/apksigner" verify Nova.apk
+          build_one_apk "jo.nova.customer" "نوفا - للركاب"  "https://loserhaz2121.github.io/Nova/?app=customer" "Nova-Customer.apk"
+          build_one_apk "jo.nova.captain"  "نوفا - للكابتن" "https://loserhaz2121.github.io/Nova/?app=captain"  "Nova-Captain.apk"
+          build_one_apk "jo.nova.admin"    "نوفا - الإدارة" "https://loserhaz2121.github.io/Nova/?app=admin"    "Nova-Admin.apk"
 
-      - name: Publish Nova.apk to Releases
+      - name: Publish 3 APKs to Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view v1.0 >/dev/null 2>&1; then
-            gh release upload v1.0 Nova.apk --clobber
+            gh release upload v1.0 Nova-Customer.apk Nova-Captain.apk Nova-Admin.apk --clobber
           else
-            gh release create v1.0 Nova.apk --title "Nova تطبيق نوفا للأندرويد" --notes "اضغط على Nova.apk بالأسفل لتحميل التطبيق وتثبيته مباشرة على هاتفك."
+            gh release create v1.0 Nova-Customer.apk Nova-Captain.apk Nova-Admin.apk \
+              --title "تطبيقات نوفا الثلاثة (ركاب • كابتن • إدارة)" \
+              --notes "ثبّت التطبيقات الثلاثة على هاتفك: Nova-Customer.apk للركاب | Nova-Captain.apk للكباتن | Nova-Admin.apk للإدارة"
           fi
