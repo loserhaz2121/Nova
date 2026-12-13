@@ -18,9 +18,10 @@
     body { font-family: 'Cairo', sans-serif; background: #0f172a; margin: 0; }
     .android-frame { max-width: 480px; margin: 0 auto; min-height: 100dvh; background: #f1f5f9; position: relative; display: flex; flex-direction: column; }
     .jo-bar { height: 4px; background: linear-gradient(to left, #000 25%, #CE1126 50%, #007A3D 100%); }
-    .map-box { height: 220px; width: 100%; border-radius: 16px; overflow: hidden; background: #e2e8f0; isolation: isolate; position: relative; z-index: 1; }
+    .map-box { height: 215px; width: 100%; border-radius: 16px; overflow: hidden; background: #e2e8f0; isolation: isolate; position: relative; z-index: 1; }
     .nav-active { color: #047857 !important; }
     .nav-active .nav-pill { background: #d1fae5; }
+    .portal-active { background: #047857 !important; color: #fff !important; border-color: #047857 !important; }
   </style>
 </head>
 <body>
@@ -42,23 +43,35 @@
 
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90%] px-5 py-3 rounded-2xl shadow-2xl text-white font-bold text-xs text-center"></div>
 
+  <!-- صوت المكالمة الواردة -->
+  <audio id="remoteAudio" autoplay playsinline></audio>
+
   <main class="flex-1 p-3.5 pb-24">
-    <!-- الدخول والتسجيل -->
-    <section id="authSection" class="mt-3 bg-white rounded-3xl shadow-md p-5 border border-slate-100">
-      <div class="text-center mb-4">
-        <img src="logo.svg" alt="Nova" class="w-20 h-20 mx-auto mb-2.5 shadow-lg rounded-2xl" />
-        <h2 id="authTitle" class="text-xl font-extrabold text-slate-900">تسجيل الدخول</h2>
-        <div class="mt-2 inline-flex gap-2 text-[11px] font-bold bg-slate-100 px-3 py-1.5 rounded-full">
-          <span class="text-emerald-700">الأجرة: 5 د.أ/راكب</span><span class="text-slate-300">|</span><span class="text-red-600">العمولة: 1 د.أ/سيارة</span>
-        </div>
+    <!-- ================= شاشة اختيار الواجهة (3 واجهات) ================= -->
+    <section id="authSection" class="mt-2 bg-white rounded-3xl shadow-md p-5 border border-slate-100 space-y-4">
+      <div class="text-center">
+        <img src="logo.svg" alt="Nova" class="w-16 h-16 mx-auto mb-2 shadow-lg rounded-2xl" />
+        <p class="text-xs font-extrabold text-emerald-700 bg-emerald-50 inline-block px-3 py-1 rounded-full">الأجرة الموحدة: 5 دنانير لكل راكب</p>
       </div>
+
+      <!-- أزرار الواجهات الثلاث -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="selectPortal('customer')" id="btnPort_customer" class="portal-active border-2 rounded-2xl py-2.5 text-center transition">
+          <div class="text-lg">👤</div><div class="text-xs font-extrabold">العميل</div>
+        </button>
+        <button type="button" onclick="selectPortal('captain')" id="btnPort_captain" class="border-2 border-slate-200 text-slate-600 rounded-2xl py-2.5 text-center transition">
+          <div class="text-lg">🚘</div><div class="text-xs font-extrabold">الكابتن</div>
+        </button>
+        <button type="button" onclick="selectPortal('admin')" id="btnPort_admin" class="border-2 border-slate-200 text-slate-600 rounded-2xl py-2.5 text-center transition">
+          <div class="text-lg">🛡️</div><div class="text-xs font-extrabold">الإدارة</div>
+        </button>
+      </div>
+
+      <h2 id="authTitle" class="text-center text-lg font-extrabold text-slate-900">دخول واجهة العميل</h2>
+
       <form id="authForm" class="space-y-3">
         <div id="registerFields" class="hidden space-y-3">
           <input id="regName" type="text" placeholder="الاسم الكامل (مثال: أحمد الزعبي)" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm" />
-          <select id="regRole" onchange="toggleCaptainFields()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold">
-            <option value="customer">👤 حساب راكب (عميل)</option>
-            <option value="captain">🚘 حساب كابتن (سائق)</option>
-          </select>
           <div id="captainExtraFields" class="hidden grid grid-cols-2 gap-2">
             <input id="regCarModel" type="text" placeholder="السيارة (سوناتا 2018)" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 text-xs" />
             <input id="regCarPlate" type="text" placeholder="رقم اللوحة (20-12345)" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 text-xs" />
@@ -68,10 +81,10 @@
         <input id="authPassword" type="password" required minlength="6" placeholder="كلمة المرور (6 خانات فأكثر)" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm" />
         <button type="submit" id="authSubmitBtn" class="w-full bg-emerald-700 active:scale-95 transition text-white font-extrabold py-3.5 rounded-2xl shadow-lg">دخول</button>
       </form>
-      <button onclick="toggleAuthMode()" id="toggleAuthBtn" class="w-full mt-4 text-xs text-emerald-700 font-extrabold py-2">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
+      <button onclick="toggleAuthMode()" id="toggleAuthBtn" class="w-full text-xs text-emerald-700 font-extrabold py-1">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
     </section>
 
-    <!-- العميل -->
+    <!-- ================= 1. واجهة العميل ================= -->
     <div id="custTabTrips" class="app-screen hidden space-y-3">
       <div class="bg-white p-3.5 rounded-3xl shadow-sm border grid grid-cols-2 gap-2">
         <div><label class="text-[11px] font-bold text-slate-500 mr-1">من محافظة</label><select id="filterFrom" onchange="renderAvailableTrips()" class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"><option value="">الكل</option><option value="إربد">إربد</option><option value="عمّان">عمّان</option><option value="الزرقاء">الزرقاء</option><option value="المفرق">المفرق</option></select></div>
@@ -87,24 +100,25 @@
 
     <div id="custTabProfile" class="app-screen hidden space-y-3">
       <div class="bg-white rounded-3xl p-5 shadow-sm border text-center space-y-2">
-        <div class="w-16 h-16 bg-emerald-100 text-emerald-800 rounded-full mx-auto flex items-center justify-center text-2xl font-extrabold">👤</div>
+        <div class="w-16 h-16 bg-emerald-100 text-emerald-800 rounded-full mx-auto flex items-center justify-center text-2xl">👤</div>
         <h3 id="custProfName" class="text-lg font-extrabold"></h3>
         <p id="custProfPhone" class="text-sm text-slate-500" dir="ltr"></p>
-        <div class="bg-emerald-50 text-emerald-800 rounded-2xl p-3 text-xs font-bold">الأجرة الموحدة في نوفا: 5 دنانير لكل راكب</div>
+        <div class="bg-emerald-50 text-emerald-800 rounded-2xl p-3 text-xs font-bold">الأجرة الموحدة: 5 دنانير لكل راكب</div>
       </div>
-      <button onclick="installAndroidApp()" id="installBtnCust" class="hidden w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق Nova على هاتفك</button>
+      <button onclick="installAndroidApp()" id="installBtnCust" class="hidden w-full bg-slate-900 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق Nova</button>
       <button onclick="handleLogout()" class="w-full bg-red-600 active:scale-95 transition text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
     </div>
 
-    <!-- الكابتن -->
+    <!-- ================= 2. واجهة الكابتن ================= -->
     <div id="capTabTrips" class="app-screen hidden space-y-3">
       <div id="capPendingBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-3xl text-xs font-bold">⏳ حسابك بانتظار موافقة الإدارة لتفعيل نشر الرحلات.</div>
+      <div id="capDebtBanner" class="hidden bg-red-50 border border-red-300 text-red-800 p-4 rounded-3xl text-xs font-bold">🚫 تم إيقاف حسابك تلقائياً لوصول الرصيد إلى (-2 د.أ أو أقل). يرجى شحن الرصيد عبر الإدارة لإعادة التفعيل.</div>
       <h2 class="text-base font-extrabold px-1">🚘 رحلاتي والركاب</h2>
       <div id="captainTripsList" class="space-y-3"></div>
     </div>
 
     <div id="capTabAdd" class="app-screen hidden space-y-3">
-      <div id="capAddBlocked" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-5 rounded-3xl text-center text-sm font-bold">⏳ لا يمكنك نشر رحلة قبل موافقة الإدارة على حسابك.</div>
+      <div id="capAddBlocked" class="hidden bg-red-50 border border-red-300 text-red-800 p-5 rounded-3xl text-center text-sm font-bold"></div>
       <div id="capAddCard" class="bg-white p-4 rounded-3xl shadow-sm border space-y-3">
         <h2 class="text-base font-extrabold border-b pb-2">➕ نشر رحلة جديدة</h2>
         <form id="createTripForm" class="space-y-3">
@@ -123,7 +137,7 @@
             <div id="captainMap" class="map-box"></div>
             <p id="captainCoordsText" class="text-[11px] text-emerald-700 font-bold"></p>
           </div>
-          <button type="submit" class="w-full bg-emerald-700 active:scale-95 transition text-white font-extrabold py-3.5 rounded-2xl shadow-lg">نشر الرحلة الآن</button>
+          <button type="submit" class="w-full bg-emerald-700 active:scale-95 transition text-white font-extrabold py-3.5 rounded-2xl shadow-lg">نشر الرحلة (الأجرة 5 دنانير/راكب)</button>
         </form>
       </div>
     </div>
@@ -136,27 +150,28 @@
         </div>
         <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-700 text-center">
           <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">رحلات مكتملة</p><p id="capTripsCount" class="text-2xl font-extrabold text-emerald-400">0</p></div>
-          <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">عمولة مستحقة (1 د/رحلة)</p><p id="capCommissionDue" class="text-2xl font-extrabold text-red-400">0 د.أ</p></div>
+          <div class="bg-slate-800 rounded-2xl p-3"><p class="text-[11px] text-slate-400">رصيد المحفظة</p><p id="capWalletBalance" class="text-2xl font-extrabold" dir="ltr">0 د.أ</p></div>
         </div>
+        <p class="text-[11px] text-center text-slate-400">يتوقف الحساب تلقائياً عند وصول الرصيد إلى (-2 د.أ)</p>
       </div>
-      <button onclick="installAndroidApp()" id="installBtnCap" class="hidden w-full bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق Nova على هاتفك</button>
+      <button onclick="installAndroidApp()" id="installBtnCap" class="hidden w-full bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق Nova</button>
       <button onclick="handleLogout()" class="w-full bg-red-600 active:scale-95 transition text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
     </div>
 
-    <!-- الإدارة -->
+    <!-- ================= 3. واجهة الإدارة ================= -->
     <div id="admTabStats" class="app-screen hidden space-y-3">
       <div class="grid grid-cols-2 gap-3">
         <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">رحلات مكتملة</p><p id="admCompletedTrips" class="text-3xl font-extrabold text-emerald-700 mt-1">0</p></div>
-        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">عمولات مستحقة</p><p id="admUnpaidComm" class="text-3xl font-extrabold text-red-600 mt-1">0 د.أ</p></div>
-        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">عمولات محصّلة</p><p id="admPaidComm" class="text-3xl font-extrabold text-amber-600 mt-1">0 د.أ</p></div>
+        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">ذمم الكباتن</p><p id="admUnpaidComm" class="text-3xl font-extrabold text-red-600 mt-1">0 د.أ</p></div>
+        <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">إجمالي التحصيل</p><p id="admPaidComm" class="text-3xl font-extrabold text-amber-600 mt-1">0 د.أ</p></div>
         <div class="bg-white p-4 rounded-3xl shadow-sm border text-center"><p class="text-xs text-slate-500 font-bold">الكباتن / الركاب</p><p id="admUsersCount" class="text-2xl font-extrabold text-slate-800 mt-1">0 / 0</p></div>
       </div>
-      <button onclick="installAndroidApp()" id="installBtnAdm" class="hidden w-full bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق الإدارة على هاتفك</button>
+      <button onclick="installAndroidApp()" id="installBtnAdm" class="hidden w-full bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow">📲 تثبيت تطبيق الإدارة</button>
       <button onclick="handleLogout()" class="w-full bg-red-600 active:scale-95 transition text-white font-bold py-3.5 rounded-2xl shadow">تسجيل الخروج</button>
     </div>
 
     <div id="admTabCaptains" class="app-screen hidden space-y-3">
-      <h2 class="text-base font-extrabold px-1">👮 الكباتن والعمولات (1 دينار/رحلة)</h2>
+      <h2 class="text-base font-extrabold px-1">👮 إدارة الكباتن والأرصدة</h2>
       <div id="adminCaptainsList" class="space-y-3"></div>
     </div>
 
@@ -172,8 +187,8 @@
 <!-- نافذة حجز المقعد -->
 <div id="bookingModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
   <div class="bg-white w-full max-w-[480px] rounded-t-3xl p-5 max-h-[90dvh] overflow-y-auto space-y-3.5 shadow-2xl">
-    <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-1"></div>
-    <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">حجز مقعد في نوفا</h3><button onclick="closeBookingModal()" class="w-8 h-8 bg-slate-100 rounded-full font-bold text-slate-600">&times;</button></div>
+    <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div>
+    <div class="flex justify-between items-center"><h3 class="text-base font-extrabold">حجز مقعد في نوفا</h3><button onclick="closeBookingModal()" class="w-8 h-8 bg-slate-100 rounded-full font-bold">&times;</button></div>
     <div id="modalTripSummary" class="bg-slate-50 p-3 rounded-2xl text-xs space-y-1 border"></div>
     <div class="grid grid-cols-2 gap-2.5">
       <div><label class="text-[11px] font-bold">عدد المقاعد</label><select id="bookingSeats" onchange="updateBookingTotal()" class="w-full bg-slate-50 border rounded-2xl px-3 py-2.5 text-sm font-bold mt-0.5"></select></div>
@@ -190,33 +205,62 @@
   </div>
 </div>
 
+<!-- شاشة مكالمة نت واردة -->
+<div id="incomingCallUI" class="fixed inset-0 bg-slate-900/95 z-50 hidden flex flex-col items-center justify-center p-6 text-white text-center space-y-6">
+  <div class="w-24 h-24 rounded-full bg-emerald-600/30 border-4 border-emerald-400 flex items-center justify-center text-4xl animate-pulse">📞</div>
+  <div><p class="text-xs text-emerald-300 font-bold">مكالمة نت مجانية عبر نوفا</p><h3 id="incCallerName" class="text-2xl font-extrabold mt-1"></h3></div>
+  <div class="flex gap-6 pt-4">
+    <button onclick="answerVoiceCall()" class="w-20 h-20 rounded-full bg-emerald-600 text-white font-extrabold text-sm shadow-xl active:scale-95">✅ رد</button>
+    <button onclick="rejectVoiceCall()" class="w-20 h-20 rounded-full bg-red-600 text-white font-extrabold text-sm shadow-xl active:scale-95">❌ رفض</button>
+  </div>
+</div>
+
+<!-- شاشة مكالمة نت جارية -->
+<div id="activeCallUI" class="fixed inset-0 bg-slate-900/95 z-50 hidden flex flex-col items-center justify-center p-6 text-white text-center space-y-6">
+  <div class="w-24 h-24 rounded-full bg-emerald-700 flex items-center justify-center text-4xl shadow-2xl">🎙️</div>
+  <div>
+    <h3 id="actPeerName" class="text-2xl font-extrabold"></h3>
+    <p id="actCallStatus" class="text-sm text-emerald-400 font-bold mt-1">جاري الاتصال...</p>
+  </div>
+  <div class="flex gap-6 pt-4">
+    <button onclick="toggleMuteCall()" id="muteBtn" class="w-16 h-16 rounded-full bg-slate-700 text-white font-bold text-xs shadow-xl">🔇 كتم</button>
+    <button onclick="endVoiceCall()" class="w-16 h-16 rounded-full bg-red-600 text-white font-extrabold text-xs shadow-xl active:scale-95">إنهاء</button>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-  if (typeof firebaseConfig === "undefined") alert("⚠️ تأكد من إنشاء ملف config.js ولصق كود Config من Firebase بداخله!");
+  if (typeof firebaseConfig === "undefined") alert("⚠️ افتح ملف config.js على GitHub وتأكد أنه يبدأ بـ const firebaseConfig = { ... }; بدون أي سطر import!");
 
-  const FARE = 5, COMM = 1;
+  const FARE = 5, DEDUCT_PER_TRIP = 1, STOP_BALANCE = -2;
   const CITIES = { "إربد":{lat:32.5568,lng:35.8469}, "عمّان":{lat:31.9539,lng:35.9106}, "الزرقاء":{lat:32.0608,lng:36.0942}, "المفرق":{lat:32.3429,lng:36.2080} };
+  const STUN = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 
-  let isReg = false, curUser = null, curProf = null, allTrips = [], allBookings = [], allUsers = [], selTrip = null, unsubs = [], deferredPrompt = null;
+  let selectedPortal = "customer", isReg = false, curUser = null, curProf = null, allTrips = [], allBookings = [], allUsers = [], selTrip = null, unsubs = [], deferredPrompt = null;
   let capMap = null, capMarker = null, custMap = null, custMarker = null;
   let capCoords = { ...CITIES["إربد"] }, custCoords = { ...CITIES["إربد"] };
+
+  // متغيرات مكالمة النت WebRTC
+  let pc = null, localStream = null, activeCallId = null, incomingCall = null, callUnsubs = [], callTimer = null, callSecs = 0, isMuted = false, pendingIce = [];
 
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault(); deferredPrompt = e;
     ["installBtnCust", "installBtnCap", "installBtnAdm"].forEach(id => document.getElementById(id)?.classList.remove("hidden"));
   });
   window.installAndroidApp = async () => {
-    if (!deferredPrompt) return toast("افتح القائمة ⋮ في المتصفح واختر: تثبيت التطبيق");
+    if (!deferredPrompt) return toast("افتح القائمة ⋮ واختر: تثبيت التطبيق");
     deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
   };
 
   const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   const waLink = p => `https://wa.me/962${p.replace(/\D/g, "").substring(1)}`;
   const fmtDT = s => { const d = new Date(s); return isNaN(d) ? (s || "") : d.toLocaleString("ar-JO", { dateStyle:"medium", timeStyle:"short" }); };
+  const getBal = u => typeof u?.walletBalance === "number" ? u.walletBalance : -(u?.commissionDue || 0);
+
   function toast(msg, type = "ok") {
     const el = document.getElementById("toast");
     el.textContent = msg;
@@ -229,6 +273,128 @@
     return `${c}@nova-jo.app`;
   }
 
+  // اختيار واحدة من الواجهات الثلاث في شاشة الدخول
+  window.selectPortal = (p) => {
+    selectedPortal = p;
+    ["customer", "captain", "admin"].forEach(k => {
+      const b = document.getElementById(`btnPort_${k}`);
+      b.className = k === p ? "portal-active border-2 rounded-2xl py-2.5 text-center transition" : "border-2 border-slate-200 text-slate-600 rounded-2xl py-2.5 text-center transition";
+    });
+    if (p === "admin" && isReg) isReg = false;
+    updateAuthUI();
+  };
+  function updateAuthUI() {
+    const names = { customer: "واجهة العميل", captain: "واجهة الكابتن", admin: "واجهة الإدارة" };
+    document.getElementById("registerFields").classList.toggle("hidden", !isReg);
+    document.getElementById("captainExtraFields").classList.toggle("hidden", !(isReg && selectedPortal === "captain"));
+    document.getElementById("toggleAuthBtn").classList.toggle("hidden", selectedPortal === "admin");
+    document.getElementById("authTitle").textContent = isReg ? `إنشاء حساب (${names[selectedPortal]})` : `دخول ${names[selectedPortal]}`;
+    document.getElementById("authSubmitBtn").textContent = isReg ? "إنشاء الحساب" : "دخول";
+    document.getElementById("toggleAuthBtn").textContent = isReg ? "لديك حساب بالفعل؟ تسجيل الدخول" : "ليس لديك حساب؟ أنشئ حساباً جديداً";
+  }
+  window.toggleAuthMode = () => { if (selectedPortal === "admin") return; isReg = !isReg; updateAuthUI(); };
+
+  // قراءة رابط الواجهة المباشر (?app=customer / captain / admin)
+  const urlApp = new URLSearchParams(location.search).get("app");
+  if (["customer", "captain", "admin"].includes(urlApp)) window.selectPortal(urlApp);
+
+  // ================= مكالمات النت المجانية (WebRTC + Firebase) =================
+  function cleanupCall() {
+    callUnsubs.forEach(u => u()); callUnsubs = [];
+    if (callTimer) { clearInterval(callTimer); callTimer = null; }
+    if (pc) { try { pc.close(); } catch {} pc = null; }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    activeCallId = null; incomingCall = null; isMuted = false; pendingIce = [];
+    document.getElementById("remoteAudio").srcObject = null;
+    document.getElementById("activeCallUI").classList.add("hidden");
+    document.getElementById("incomingCallUI").classList.add("hidden");
+    document.getElementById("muteBtn").textContent = "🔇 كتم";
+  }
+  function startTimer() {
+    callSecs = 0; if (callTimer) clearInterval(callTimer);
+    callTimer = setInterval(() => {
+      callSecs++;
+      const m = String(Math.floor(callSecs / 60)).padStart(2, "0"), s = String(callSecs % 60).padStart(2, "0");
+      document.getElementById("actCallStatus").textContent = `متصل 🎙️ ${m}:${s}`;
+    }, 1000);
+  }
+  async function initPeer(callDocRef, localCandCol, remoteCandCol) {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    pc = new RTCPeerConnection(STUN);
+    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    pc.ontrack = (e) => { document.getElementById("remoteAudio").srcObject = e.streams[0]; };
+    pc.onicecandidate = (e) => { if (e.candidate) addDoc(collection(callDocRef, localCandCol), e.candidate.toJSON()); };
+    callUnsubs.push(onSnapshot(collection(callDocRef, remoteCandCol), snap => {
+      snap.docChanges().forEach(async ch => {
+        if (ch.type === "added" && pc && pc.signalingState !== "closed") {
+          const cand = new RTCIceCandidate(ch.doc.data());
+          if (pc.remoteDescription) await pc.addIceCandidate(cand).catch(() => {});
+          else pendingIce.push(cand);
+        }
+      });
+    }));
+  }
+  window.startVoiceCall = async (targetUid, targetName) => {
+    if (activeCallId) return toast("لديك مكالمة جارية بالفعل", "err");
+    try {
+      document.getElementById("actPeerName").textContent = targetName;
+      document.getElementById("actCallStatus").textContent = "جاري الرنين...";
+      document.getElementById("activeCallUI").classList.remove("hidden");
+
+      const callRef = doc(collection(db, "calls"));
+      activeCallId = callRef.id;
+      await initPeer(callRef, "offerCandidates", "answerCandidates");
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await setDoc(callRef, { callerId: curUser.uid, callerName: curProf.name, calleeId: targetUid, calleeName: targetName, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, createdAt: serverTimestamp() });
+
+      callUnsubs.push(onSnapshot(callRef, async snap => {
+        const d = snap.data(); if (!d || !pc) return;
+        if (d.answer && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+          for (const c of pendingIce) await pc.addIceCandidate(c).catch(() => {});
+          pendingIce = []; startTimer();
+        }
+        if (d.status === "ended" || d.status === "rejected") { toast(d.status === "rejected" ? "تم رفض المكالمة" : "انتهت المكالمة"); cleanupCall(); }
+      }));
+    } catch (err) { toast("اسمح للمتصفح بالوصول إلى الميكروفون لإجراء مكالمة نت", "err"); cleanupCall(); }
+  };
+  window.answerVoiceCall = async () => {
+    if (!incomingCall) return;
+    const callData = incomingCall, callRef = doc(db, "calls", callData.id);
+    activeCallId = callData.id;
+    document.getElementById("incomingCallUI").classList.add("hidden");
+    document.getElementById("actPeerName").textContent = callData.callerName;
+    document.getElementById("actCallStatus").textContent = "جاري التوصيل...";
+    document.getElementById("activeCallUI").classList.remove("hidden");
+    try {
+      await initPeer(callRef, "answerCandidates", "offerCandidates");
+      await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
+      for (const c of pendingIce) await pc.addIceCandidate(c).catch(() => {});
+      pendingIce = [];
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await updateDoc(callRef, { answer: { type: ans.type, sdp: ans.sdp }, status: "connected" });
+      startTimer();
+      callUnsubs.push(onSnapshot(callRef, snap => { if (snap.data()?.status === "ended") { toast("انتهت المكالمة"); cleanupCall(); } }));
+    } catch { toast("تعذر فتح الميكروفون", "err"); window.endVoiceCall(); }
+  };
+  window.rejectVoiceCall = async () => {
+    if (incomingCall) await updateDoc(doc(db, "calls", incomingCall.id), { status: "rejected" }).catch(() => {});
+    cleanupCall();
+  };
+  window.endVoiceCall = async () => {
+    if (activeCallId) await updateDoc(doc(db, "calls", activeCallId), { status: "ended" }).catch(() => {});
+    cleanupCall();
+  };
+  window.toggleMuteCall = () => {
+    if (!localStream) return;
+    isMuted = !isMuted;
+    localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+    document.getElementById("muteBtn").textContent = isMuted ? "🔊 إلغاء الكتم" : "🔇 كتم";
+  };
+
+  // ================= الخرائط المجانية =================
   function setCoords(type, lat, lng) {
     if (type === 'captain') { capCoords = { lat, lng }; document.getElementById("captainCoordsText").textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
     else { custCoords = { lat, lng }; document.getElementById("customerCoordsText").textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
@@ -271,9 +437,10 @@
       if (!d.length) return toast("لم يتم العثور على المكان، اكتب المحافظة بجانبه", "err");
       initMap(type, parseFloat(d[0].lat), parseFloat(d[0].lon), 15);
       toast(`تم التحديد: ${d[0].display_name.split(",")[0]} 📍`);
-    } catch { toast("تعذر البحث، حرّك الدبوس على الخريطة", "err"); }
+    } catch { toast("تعذر البحث، حرّك الدبوس يدوياً", "err"); }
   };
 
+  // ================= التنقل والمصادقة =================
   const NAVS = {
     customer: [{ id:"custTabTrips", icon:"🚗", label:"الرحلات" }, { id:"custTabBookings", icon:"🎫", label:"حجوزاتي" }, { id:"custTabProfile", icon:"👤", label:"حسابي" }],
     captain:  [{ id:"capTabTrips", icon:"🚘", label:"رحلاتي" }, { id:"capTabAdd", icon:"➕", label:"رحلة جديدة" }, { id:"capTabWallet", icon:"💰", label:"محفظتي" }],
@@ -282,45 +449,35 @@
   function buildNav(role) {
     const nav = document.getElementById("bottomNav");
     nav.innerHTML = NAVS[role].map(item => `<button onclick="switchTab('${item.id}')" id="nav_${item.id}" class="flex-1 flex flex-col items-center py-1 text-slate-500 transition"><span class="nav-pill px-4 py-1 rounded-full text-lg leading-none">${item.icon}</span><span class="text-[11px] font-extrabold mt-0.5">${item.label}</span></button>`).join("");
-    nav.classList.remove("hidden");
-    window.switchTab(NAVS[role][0].id);
+    nav.classList.remove("hidden"); window.switchTab(NAVS[role][0].id);
   }
   window.switchTab = (tabId) => {
     document.querySelectorAll(".app-screen").forEach(el => el.classList.add("hidden"));
     document.getElementById(tabId)?.classList.remove("hidden");
     document.querySelectorAll("#bottomNav button").forEach(b => b.classList.remove("nav-active"));
     document.getElementById(`nav_${tabId}`)?.classList.add("nav-active");
-    if (tabId === "capTabAdd" && curProf?.approved) setTimeout(() => capMap ? capMap.invalidateSize() : centerCaptainMap(), 200);
+    if (tabId === "capTabAdd" && curProf?.approved && getBal(curProf) > STOP_BALANCE) setTimeout(() => capMap ? capMap.invalidateSize() : centerCaptainMap(), 200);
   };
-
-  window.toggleAuthMode = () => {
-    isReg = !isReg;
-    document.getElementById("registerFields").classList.toggle("hidden", !isReg);
-    document.getElementById("authTitle").textContent = isReg ? "إنشاء حساب جديد" : "تسجيل الدخول";
-    document.getElementById("authSubmitBtn").textContent = isReg ? "إنشاء الحساب" : "دخول";
-    document.getElementById("toggleAuthBtn").textContent = isReg ? "لديك حساب بالفعل؟ تسجيل الدخول" : "ليس لديك حساب؟ أنشئ حساباً جديداً";
-  };
-  window.toggleCaptainFields = () => document.getElementById("captainExtraFields").classList.toggle("hidden", document.getElementById("regRole").value !== "captain");
 
   document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
       const phone = document.getElementById("authPhone").value.trim(), pass = document.getElementById("authPassword").value, email = phoneEmail(phone);
       if (isReg) {
-        const name = document.getElementById("regName").value.trim(), role = document.getElementById("regRole").value;
+        const name = document.getElementById("regName").value.trim(), role = selectedPortal === "captain" ? "captain" : "customer";
         const carModel = document.getElementById("regCarModel").value.trim(), carPlate = document.getElementById("regCarPlate").value.trim();
         if (!name) return toast("أدخل اسمك الكامل", "err");
         if (role === "captain" && (!carModel || !carPlate)) return toast("أدخل نوع السيارة واللوحة", "err");
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        await setDoc(doc(db, "users", cred.user.uid), { name, phone, role, carModel: role === "captain" ? carModel : "", carPlate: role === "captain" ? carPlate : "", approved: role === "customer", completedTrips: 0, commissionDue: 0, paidCommission: 0, createdAt: serverTimestamp() });
-        toast("أهلاً بك في تطبيق نوفا! 🎉");
-      } else { await signInWithEmailAndPassword(auth, email, pass); toast("تم تسجيل الدخول بنجاح"); }
+        await setDoc(doc(db, "users", cred.user.uid), { name, phone, role, carModel: role === "captain" ? carModel : "", carPlate: role === "captain" ? carPlate : "", approved: role === "customer", completedTrips: 0, walletBalance: 0, totalPaid: 0, createdAt: serverTimestamp() });
+        toast("أهلاً بك في نوفا! 🎉");
+      } else { await signInWithEmailAndPassword(auth, email, pass); toast("تم تسجيل الدخول"); }
     } catch (err) { toast(err.message.includes("invalid-credential") ? "رقم الهاتف أو كلمة المرور خطأ" : err.message, "err"); }
   });
-  window.handleLogout = async () => { unsubs.forEach(u => u()); unsubs = []; await signOut(auth); toast("تم تسجيل الخروج"); };
+  window.handleLogout = async () => { cleanupCall(); unsubs.forEach(u => u()); unsubs = []; await signOut(auth); toast("تم تسجيل الخروج"); };
 
   onAuthStateChanged(auth, async (user) => {
-    unsubs.forEach(u => u()); unsubs = [];
+    cleanupCall(); unsubs.forEach(u => u()); unsubs = [];
     document.querySelectorAll(".app-screen").forEach(el => el.classList.add("hidden"));
     document.getElementById("bottomNav").classList.add("hidden");
     document.getElementById("topRightArea").classList.add("hidden");
@@ -331,9 +488,23 @@
     if (!snap.exists()) return handleLogout();
     curProf = { id: snap.id, ...snap.data() };
     document.getElementById("authSection").classList.add("hidden");
-    document.getElementById("rolePill").textContent = curProf.role === "admin" ? "إدارة" : curProf.role === "captain" ? "كابتن" : "راكب";
+    document.getElementById("rolePill").textContent = curProf.role === "admin" ? "الإدارة" : curProf.role === "captain" ? "الكابتن" : "العميل";
     document.getElementById("topRightArea").classList.remove("hidden");
     buildNav(curProf.role);
+
+    // الاستماع للمكالمات الواردة عبر الإنترنت
+    unsubs.push(onSnapshot(collection(db, "calls"), s => {
+      if (activeCallId) return;
+      const ring = s.docs.map(d => ({ id: d.id, ...d.data() })).find(c => c.calleeId === user.uid && c.status === "ringing");
+      if (ring) {
+        incomingCall = ring;
+        document.getElementById("incCallerName").textContent = ring.callerName;
+        document.getElementById("incomingCallUI").classList.remove("hidden");
+      } else if (incomingCall) {
+        incomingCall = null;
+        document.getElementById("incomingCallUI").classList.add("hidden");
+      }
+    }));
 
     unsubs.push(onSnapshot(collection(db, "trips"), s => { allTrips = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.departureTime || "").localeCompare(b.departureTime || "")); refreshUI(); }));
     unsubs.push(onSnapshot(collection(db, "bookings"), s => { allBookings = s.docs.map(d => ({ id: d.id, ...d.data() })); refreshUI(); }));
@@ -351,10 +522,11 @@
     else if (curProf.role === "admin") renderAdmin();
   }
 
+  // ================= واجهة العميل =================
   window.renderAvailableTrips = () => {
     const f1 = document.getElementById("filterFrom").value, f2 = document.getElementById("filterTo").value;
     const list = allTrips.filter(t => t.status === "open" && t.availableSeats > 0 && (!f1 || t.fromCity === f1) && (!f2 || t.toCity === f2));
-    document.getElementById("availableTripsList").innerHTML = list.length ? list.map(t => `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-2.5"><div class="flex justify-between items-center"><span class="font-extrabold text-base">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)}</span><span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">${FARE} د.أ</span></div><p class="text-xs text-slate-600 font-bold">🕒 ${fmtDT(t.departureTime)}</p><p class="text-xs text-slate-600">🚘 ${esc(t.captainName)} • ${esc(t.carModel)} (${esc(t.carPlate)})</p><p class="text-xs text-slate-500">📍 ${esc(t.notes)}</p><div class="border-t pt-2.5 flex items-center justify-between"><span class="text-xs font-extrabold ${t.availableSeats === 1 ? 'text-red-600' : 'text-emerald-700'}">متبقي ${t.availableSeats} من ${t.totalSeats} مقاعد</span><button onclick="openBookingModal('${t.id}')" class="bg-emerald-700 active:scale-95 transition text-white text-xs font-extrabold px-5 py-2.5 rounded-2xl shadow">احجز مقعدك</button></div></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات متاحة حالياً.</div>`;
+    document.getElementById("availableTripsList").innerHTML = list.length ? list.map(t => `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-2.5"><div class="flex justify-between items-center"><span class="font-extrabold text-base">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)}</span><span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">${FARE} د.أ / راكب</span></div><p class="text-xs text-slate-600 font-bold">🕒 ${fmtDT(t.departureTime)}</p><p class="text-xs text-slate-600">🚘 ${esc(t.captainName)} • ${esc(t.carModel)} (${esc(t.carPlate)})</p><p class="text-xs text-slate-500">📍 ${esc(t.notes)}</p><div class="border-t pt-2.5 flex items-center justify-between"><span class="text-xs font-extrabold ${t.availableSeats === 1 ? 'text-red-600' : 'text-emerald-700'}">متبقي ${t.availableSeats} من ${t.totalSeats} مقاعد</span><button onclick="openBookingModal('${t.id}')" class="bg-emerald-700 active:scale-95 transition text-white text-xs font-extrabold px-5 py-2.5 rounded-2xl shadow">احجز مقعدك</button></div></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات متاحة حالياً.</div>`;
   };
   window.openBookingModal = (id) => {
     selTrip = allTrips.find(t => t.id === id); if (!selTrip) return;
@@ -390,7 +562,7 @@
     document.getElementById("myBookingsList").innerHTML = list.length ? list.map(b => {
       const tr = allTrips.find(t => t.id === b.tripId), canC = b.status === "confirmed" && tr && tr.status === "open";
       const st = b.status === "cancelled" ? `<span class="bg-red-100 text-red-700 text-[11px] px-2.5 py-1 rounded-full font-bold">ملغي</span>` : tr?.status === "completed" ? `<span class="bg-slate-200 text-slate-700 text-[11px] px-2.5 py-1 rounded-full font-bold">مكتملة</span>` : `<span class="bg-emerald-100 text-emerald-700 text-[11px] px-2.5 py-1 rounded-full font-bold">مؤكد</span>`;
-      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-2"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(b.route)}</span>${st}</div><p class="text-xs text-slate-600">🕒 ${fmtDT(b.departureTime)} • ${b.seats} مقعد • <b class="text-emerald-700">${b.totalPrice} د.أ</b></p><p class="text-xs text-slate-600">🚘 ${esc(b.captainName)} (${esc(b.captainPhone)})</p><p class="text-xs text-slate-500">📍 ${esc(b.pickupNote)}</p><div class="flex gap-2 pt-2 border-t"><a href="tel:${b.captainPhone}" class="flex-1 text-center text-xs bg-slate-900 text-white py-2 rounded-xl font-bold">📞 اتصال</a><a href="${waLink(b.captainPhone)}" target="_blank" class="flex-1 text-center text-xs bg-emerald-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a>${canC ? `<button onclick="cancelBooking('${b.id}','${b.tripId}',${b.seats})" class="text-xs bg-red-100 text-red-700 px-3 py-2 rounded-xl font-bold">إلغاء</button>` : ""}</div></div>`;
+      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-2"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(b.route)}</span>${st}</div><p class="text-xs text-slate-600">🕒 ${fmtDT(b.departureTime)} • ${b.seats} مقعد • <b class="text-emerald-700">${b.totalPrice} د.أ</b></p><p class="text-xs text-slate-600">🚘 ${esc(b.captainName)}</p><p class="text-xs text-slate-500">📍 ${esc(b.pickupNote)}</p><div class="grid grid-cols-3 gap-1.5 pt-2 border-t"><button onclick="startVoiceCall('${b.captainId}','${esc(b.captainName)}')" class="bg-sky-600 text-white py-2 rounded-xl text-[11px] font-extrabold">🎙️ مكالمة نت</button><a href="${waLink(b.captainPhone)}" target="_blank" class="text-center bg-emerald-600 text-white py-2 rounded-xl text-[11px] font-bold">💬 واتساب</a>${canC ? `<button onclick="cancelBooking('${b.id}','${b.tripId}',${b.seats})" class="bg-red-100 text-red-700 py-2 rounded-xl text-[11px] font-bold">إلغاء</button>` : `<a href="tel:${b.captainPhone}" class="text-center bg-slate-900 text-white py-2 rounded-xl text-[11px] font-bold">📞 هاتف</a>`}</div></div>`;
     }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد حجوزات بعد.</div>`;
   }
   window.cancelBooking = async (bid, tid, seats) => {
@@ -405,63 +577,91 @@
     } catch (err) { toast(err.message, "err"); }
   };
 
+  // ================= واجهة الكابتن =================
   function renderCaptain() {
-    const ok = !!curProf.approved;
+    const ok = !!curProf.approved, bal = getBal(curProf), blockedByDebt = bal <= STOP_BALANCE, canPost = ok && !blockedByDebt;
     document.getElementById("capProfName").textContent = curProf.name;
     document.getElementById("capProfCar").textContent = `${curProf.carModel} • ${curProf.carPlate}`;
     const b = document.getElementById("capStatusBadge");
-    b.textContent = ok ? "✅ مفعّل" : "⏳ قيد المراجعة";
-    b.className = `text-xs font-bold px-3 py-1 rounded-full ${ok ? "bg-emerald-600" : "bg-amber-600"}`;
+    b.textContent = !ok ? "⏳ قيد المراجعة" : blockedByDebt ? "🚫 موقوف (الرصيد)" : "✅ مفعّل";
+    b.className = `text-xs font-bold px-3 py-1 rounded-full ${canPost ? "bg-emerald-600" : blockedByDebt ? "bg-red-600" : "bg-amber-600"}`;
     document.getElementById("capTripsCount").textContent = curProf.completedTrips || 0;
-    document.getElementById("capCommissionDue").textContent = `${curProf.commissionDue || 0} د.أ`;
+    const balEl = document.getElementById("capWalletBalance");
+    balEl.textContent = `${bal} د.أ`;
+    balEl.className = `text-2xl font-extrabold ${bal <= STOP_BALANCE ? "text-red-400" : bal < 0 ? "text-amber-400" : "text-emerald-400"}`;
+
     document.getElementById("capPendingBanner").classList.toggle("hidden", ok);
-    document.getElementById("capAddBlocked").classList.toggle("hidden", ok);
-    document.getElementById("capAddCard").classList.toggle("hidden", !ok);
+    document.getElementById("capDebtBanner").classList.toggle("hidden", !(ok && blockedByDebt));
+    document.getElementById("capAddBlocked").classList.toggle("hidden", canPost);
+    document.getElementById("capAddBlocked").textContent = !ok ? "⏳ لا يمكنك نشر رحلة قبل موافقة الإدارة على حسابك." : "🚫 تم إيقاف حسابك تلقائياً لوصول الرصيد إلى (-2 د.أ أو أقل). يرجى شحن الرصيد عبر الإدارة.";
+    document.getElementById("capAddCard").classList.toggle("hidden", !canPost);
 
     const list = allTrips.filter(t => t.captainId === curUser.uid);
     document.getElementById("captainTripsList").innerHTML = list.length ? list.map(t => {
       const ps = allBookings.filter(b => b.tripId === t.id && b.status === "confirmed");
       const st = t.status === "open" ? "مفتوحة" : t.status === "in_progress" ? "جارية" : "مكتملة";
-      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-3"><div class="flex justify-between items-center border-b pb-2"><div><span class="font-extrabold text-sm">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)}</span><p class="text-[11px] text-slate-500">🕒 ${fmtDT(t.departureTime)} • محجوز ${t.bookedSeats || 0}/${t.totalSeats}</p></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${t.status === 'completed' ? 'bg-slate-200' : 'bg-emerald-100 text-emerald-800'}">${st}</span></div><div class="space-y-2">${ps.length ? ps.map(p => `<div class="bg-slate-50 p-3 rounded-2xl border text-xs space-y-2"><div class="flex justify-between font-bold"><span>👤 ${esc(p.customerName)} (${p.seats} مقعد)</span><span class="text-emerald-700">${p.totalPrice} د.أ</span></div><p class="text-slate-600">📍 ${esc(p.pickupNote)}</p><div class="grid grid-cols-3 gap-1.5"><a href="tel:${p.customerPhone}" class="text-center bg-slate-900 text-white py-2 rounded-xl font-bold">📞 اتصال</a><a href="${waLink(p.customerPhone)}" target="_blank" class="text-center bg-emerald-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a><a href="https://www.google.com/maps/dir/?api=1&destination=${p.pickupLat},${p.pickupLng}" target="_blank" class="text-center bg-blue-600 text-white py-2 rounded-xl font-bold">🗺️ الموقع</a></div></div>`).join("") : `<p class="text-xs text-slate-400">بانتظار حجز الركاب...</p>`}</div>${t.status !== "completed" ? `<div class="flex gap-2 pt-1">${t.status === "open" ? `<button onclick="updateTripStatus('${t.id}','in_progress')" class="flex-1 bg-amber-500 text-white text-xs font-extrabold py-2.5 rounded-2xl">🚀 انطلاق</button>` : ""}<button onclick="completeTrip('${t.id}')" class="flex-1 bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-2xl">✅ إنهاء (1 د.أ)</button></div>` : `<p class="text-xs text-emerald-700 font-bold">✓ تم قيد 1 دينار عمولة عن هذه الرحلة.</p>`}</div>`;
+      return `<div class="bg-white rounded-3xl shadow-sm border p-4 space-y-3"><div class="flex justify-between items-center border-b pb-2"><div><span class="font-extrabold text-sm">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)}</span><p class="text-[11px] text-slate-500">🕒 ${fmtDT(t.departureTime)} • محجوز ${t.bookedSeats || 0}/${t.totalSeats}</p></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${t.status === 'completed' ? 'bg-slate-200' : 'bg-emerald-100 text-emerald-800'}">${st}</span></div><div class="space-y-2">${ps.length ? ps.map(p => `<div class="bg-slate-50 p-3 rounded-2xl border text-xs space-y-2"><div class="flex justify-between font-bold"><span>👤 ${esc(p.customerName)} (${p.seats} مقعد)</span><span class="text-emerald-700">${p.totalPrice} د.أ</span></div><p class="text-slate-600">📍 ${esc(p.pickupNote)}</p><div class="grid grid-cols-3 gap-1.5"><button onclick="startVoiceCall('${p.customerId}','${esc(p.customerName)}')" class="bg-sky-600 text-white py-2 rounded-xl font-extrabold">🎙️ مكالمة نت</button><a href="${waLink(p.customerPhone)}" target="_blank" class="text-center bg-emerald-600 text-white py-2 rounded-xl font-bold">💬 واتساب</a><a href="https://www.google.com/maps/dir/?api=1&destination=${p.pickupLat},${p.pickupLng}" target="_blank" class="text-center bg-slate-900 text-white py-2 rounded-xl font-bold">🗺️ الموقع</a></div></div>`).join("") : `<p class="text-xs text-slate-400">بانتظار حجز الركاب...</p>`}</div>${t.status !== "completed" ? `<div class="flex gap-2 pt-1">${t.status === "open" ? `<button onclick="updateTripStatus('${t.id}','in_progress')" class="flex-1 bg-amber-500 text-white text-xs font-extrabold py-2.5 rounded-2xl">🚀 انطلاق</button>` : ""}<button onclick="completeTrip('${t.id}')" class="flex-1 bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-2xl">✅ إنهاء الرحلة</button></div>` : `<p class="text-xs text-emerald-700 font-bold">✓ رحلة مكتملة</p>`}</div>`;
     }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لم تنشر رحلات بعد. اضغط ➕ بالأسفل.</div>`;
   }
   document.getElementById("createTripForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (getBal(curProf) <= STOP_BALANCE) return toast("تم إيقاف حسابك عند -2 د.أ — يرجى شحن الرصيد", "err");
     const fromCity = document.getElementById("tripFrom").value, toCity = document.getElementById("tripTo").value;
     const totalSeats = parseInt(document.getElementById("tripSeats").value, 10), departureTime = document.getElementById("tripTime").value, notes = document.getElementById("tripNotes").value.trim();
     if (fromCity === toCity) return toast("اختر محافظتين مختلفتين!", "err");
     try {
-      await addDoc(collection(db, "trips"), { captainId: curUser.uid, captainName: curProf.name, captainPhone: curProf.phone, carModel: curProf.carModel, carPlate: curProf.carPlate, fromCity, toCity, totalSeats, availableSeats: totalSeats, bookedSeats: 0, farePerSeat: FARE, commissionAmount: COMM, departureTime, notes, startLat: capCoords.lat, startLng: capCoords.lng, status: "open", createdAt: serverTimestamp() });
+      await addDoc(collection(db, "trips"), { captainId: curUser.uid, captainName: curProf.name, captainPhone: curProf.phone, carModel: curProf.carModel, carPlate: curProf.carPlate, fromCity, toCity, totalSeats, availableSeats: totalSeats, bookedSeats: 0, farePerSeat: FARE, departureTime, notes, startLat: capCoords.lat, startLng: capCoords.lng, status: "open", createdAt: serverTimestamp() });
       document.getElementById("createTripForm").reset(); toast("تم نشر الرحلة 🚗"); window.switchTab("capTabTrips");
     } catch (err) { toast(err.message, "err"); }
   });
-  window.updateTripStatus = async (id, status) => { await updateDoc(doc(db, "trips", id), { status }); toast("تم تحديث الحالة"); };
+  window.updateTripStatus = async (id, status) => { await updateDoc(doc(db, "trips", id), { status }); toast("تم تحديث حالة الرحلة"); };
   window.completeTrip = async (id) => {
-    if (!confirm("تأكيد إنهاء الرحلة واحتساب 1 دينار عمولة؟")) return;
+    if (!confirm("تأكيد إنهاء الرحلة؟")) return;
     try {
+      let finalBal = 0;
       await runTransaction(db, async (tx) => {
         const tr = doc(db, "trips", id), ur = doc(db, "users", curUser.uid);
         const ts = await tx.get(tr), us = await tx.get(ur);
         if (ts.data().status === "completed") throw new Error("الرحلة منتهية مسبقاً");
+        finalBal = getBal(us.data()) - DEDUCT_PER_TRIP;
         tx.update(tr, { status: "completed" });
-        tx.update(ur, { completedTrips: (us.data().completedTrips || 0) + 1, commissionDue: (us.data().commissionDue || 0) + COMM });
+        tx.update(ur, { completedTrips: (us.data().completedTrips || 0) + 1, walletBalance: finalBal });
       });
-      toast("تم إنهاء الرحلة وقيد 1 دينار عمولة ✅");
+      toast(finalBal <= STOP_BALANCE ? "تم إنهاء الرحلة — وصل رصيدك إلى -2 د.أ وتم إيقاف الحساب مؤقتاً" : "تم إنهاء الرحلة بنجاح ✅", finalBal <= STOP_BALANCE ? "err" : "ok");
     } catch (err) { toast(err.message, "err"); }
   };
 
+  // ================= واجهة الإدارة =================
   function renderAdmin() {
     const caps = allUsers.filter(u => u.role === "captain"), custs = allUsers.filter(u => u.role === "customer");
+    const totalDebt = caps.reduce((s, c) => s + (getBal(c) < 0 ? Math.abs(getBal(c)) : 0), 0);
+    const totalPaid = caps.reduce((s, c) => s + (c.totalPaid || c.paidCommission || 0), 0);
     document.getElementById("admCompletedTrips").textContent = allTrips.filter(t => t.status === "completed").length;
-    document.getElementById("admUnpaidComm").textContent = `${caps.reduce((s, c) => s + (c.commissionDue || 0), 0)} د.أ`;
-    document.getElementById("admPaidComm").textContent = `${caps.reduce((s, c) => s + (c.paidCommission || 0), 0)} د.أ`;
+    document.getElementById("admUnpaidComm").textContent = `${totalDebt} د.أ`;
+    document.getElementById("admPaidComm").textContent = `${totalPaid} د.أ`;
     document.getElementById("admUsersCount").textContent = `${caps.length} / ${custs.length}`;
-    document.getElementById("adminCaptainsList").innerHTML = caps.length ? caps.map(c => `<div class="bg-white p-4 rounded-3xl border shadow-sm space-y-2.5 text-xs"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(c.name)}</span><a href="tel:${c.phone}" dir="ltr" class="text-blue-600 font-bold">${esc(c.phone)}</a></div><p class="text-slate-600">🚘 ${esc(c.carModel)} (${esc(c.carPlate)}) • رحلات: <b>${c.completedTrips || 0}</b></p><p class="font-bold">مستحق: <span class="text-red-600">${c.commissionDue || 0} د.أ</span> • محصّل: <span class="text-emerald-700">${c.paidCommission || 0} د.أ</span></p><div class="flex gap-2 pt-1"><button onclick="toggleCaptainApproval('${c.id}',${!c.approved})" class="flex-1 py-2.5 rounded-2xl font-extrabold text-white ${c.approved ? 'bg-amber-600' : 'bg-emerald-700'}">${c.approved ? "إيقاف مؤقت" : "✅ تفعيل الكابتن"}</button>${(c.commissionDue || 0) > 0 ? `<button onclick="settleCaptainCommission('${c.id}',${c.commissionDue},${c.paidCommission || 0})" class="flex-1 py-2.5 rounded-2xl font-extrabold bg-slate-900 text-white">💰 تحصيل (${c.commissionDue} د.أ)</button>` : ""}</div></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا يوجد كباتن مسجلون بعد.</div>`;
+
+    document.getElementById("adminCaptainsList").innerHTML = caps.length ? caps.map(c => {
+      const bal = getBal(c), stopped = bal <= STOP_BALANCE;
+      return `<div class="bg-white p-4 rounded-3xl border shadow-sm space-y-2.5 text-xs"><div class="flex justify-between items-center"><span class="font-extrabold text-sm">${esc(c.name)} ${stopped ? '<span class="text-red-600 text-[11px]">(موقوف -2)</span>' : ''}</span><a href="tel:${c.phone}" dir="ltr" class="text-blue-600 font-bold">${esc(c.phone)}</a></div><p class="text-slate-600">🚘 ${esc(c.carModel)} (${esc(c.carPlate)}) • رحلات: <b>${c.completedTrips || 0}</b></p><p class="font-bold">الرصيد: <span dir="ltr" class="${bal <= STOP_BALANCE ? 'text-red-600' : 'text-emerald-700'}">${bal} د.أ</span> • محصّل سابقاً: ${c.totalPaid || c.paidCommission || 0} د.أ</p><div class="grid grid-cols-3 gap-1.5 pt-1"><button onclick="toggleCaptainApproval('${c.id}',${!c.approved})" class="py-2 rounded-2xl font-extrabold text-white ${c.approved ? 'bg-amber-600' : 'bg-emerald-700'}">${c.approved ? "إيقاف" : "✅ تفعيل"}</button><button onclick="topUpCaptainBalance('${c.id}',${bal},${c.totalPaid || c.paidCommission || 0})" class="py-2 rounded-2xl font-extrabold bg-emerald-700 text-white">➕ شحن رصيد</button>${bal < 0 ? `<button onclick="settleCaptainBalance('${c.id}',${bal},${c.totalPaid || c.paidCommission || 0})" class="py-2 rounded-2xl font-extrabold bg-slate-900 text-white">تصفير (0)</button>` : `<div></div>`}</div></div>`;
+    }).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا يوجد كباتن مسجلون بعد.</div>`;
+
     document.getElementById("adminTripsList").innerHTML = allTrips.length ? allTrips.map(t => `<div class="bg-white p-3.5 rounded-3xl border shadow-sm flex justify-between items-center text-xs"><div><p class="font-extrabold text-sm">${esc(t.fromCity)} ⬅️ ${esc(t.toCity)} (${t.bookedSeats || 0}/${t.totalSeats})</p><p class="text-slate-500">${esc(t.captainName)} • ${t.status} • ${fmtDT(t.departureTime)}</p></div><button onclick="deleteTripAdmin('${t.id}')" class="bg-red-100 text-red-700 px-3 py-2 rounded-xl font-bold">حذف</button></div>`).join("") : `<div class="bg-white p-8 rounded-3xl text-center text-slate-400 border text-sm">لا توجد رحلات حالياً.</div>`;
   }
-  window.toggleCaptainApproval = async (id, ok) => { await updateDoc(doc(db, "users", id), { approved: ok }); toast(ok ? "تم تفعيل الكابتن ✅" : "تم إيقاف الكابتن"); };
-  window.settleCaptainCommission = async (id, due, paid) => { if (!confirm(`تأكيد استلام ${due} دينار وتصفير الرصيد؟`)) return; await updateDoc(doc(db, "users", id), { commissionDue: 0, paidCommission: paid + due }); toast("تم تصفير العمولة 💰"); };
-  window.deleteTripAdmin = async (id) => { if (!confirm("حذف الرحلة نهائياً؟")) return; await deleteDoc(doc(db, "trips", id)); toast("تم الحذف"); };
+  window.toggleCaptainApproval = async (id, ok) => { await updateDoc(doc(db, "users", id), { approved: ok }); toast(ok ? "تم تفعيل الكابتن ✅" : "تم الإيقاف"); };
+  window.settleCaptainBalance = async (id, bal, paid) => {
+    const due = Math.abs(bal);
+    if (!confirm(`تأكيد استلام ${due} د.أ وتصفير رصيد الكابتن؟`)) return;
+    await updateDoc(doc(db, "users", id), { walletBalance: 0, commissionDue: 0, totalPaid: paid + due });
+    toast("تم تصفير الرصيد وإعادة التفعيل ✅");
+  };
+  window.topUpCaptainBalance = async (id, bal, paid) => {
+    const amt = parseFloat(prompt("أدخل مبلغ الشحن بالدينار الأردني (مثلاً 5 أو 10):", "5"));
+    if (!amt || amt <= 0) return;
+    await updateDoc(doc(db, "users", id), { walletBalance: bal + amt, commissionDue: 0, totalPaid: paid + amt });
+    toast(`تم شحن ${amt} د.أ لحساب الكابتن 💰`);
+  };
+  window.deleteTripAdmin = async (id) => { if (!confirm("حذف الرحلة نهائياً؟")) return; await deleteDoc(doc(db, "trips", id)); toast("تم حذف الرحلة"); };
 </script>
 </body>
-  </html>
+</html>
