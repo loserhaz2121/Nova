@@ -54,6 +54,10 @@
         </div>
         <input id="aPhone" type="tel" required placeholder="رقم الهاتف (079XXXXXXX)" maxlength="10" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm text-left" dir="ltr" />
         <input id="aPass" type="password" required minlength="6" placeholder="كلمة المرور (6 خانات فأكثر)" class="w-full bg-slate-50 border rounded-2xl px-4 py-3 text-sm" />
+        <label class="flex items-center gap-2 px-1 text-xs font-bold text-slate-600 cursor-pointer">
+          <input id="remMe" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-700" />
+          <span>تذكرني (البقاء مسجّل الدخول تلقائياً)</span>
+        </label>
         <button type="submit" id="aBtn" class="w-full bg-emerald-700 active:scale-95 text-white font-extrabold py-3.5 rounded-2xl shadow-lg">دخول</button>
       </form>
       <button onclick="togAuth()" id="togBtn" class="w-full text-xs text-emerald-700 font-extrabold py-1">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
@@ -181,7 +185,7 @@
   <nav id="bNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t px-1 py-1.5 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex justify-around"></nav>
 </div>
 
-<!-- نافذة تأكيد Nova (تمنع ظهور رابط GitHub نهائياً) -->
+<!-- نافذة تأكيد Nova -->
 <div id="nDlg" class="fixed inset-0 bg-black/60 z-[70] hidden flex items-center justify-center p-5">
   <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3.5 text-center">
     <div class="flex items-center justify-center gap-2"><img src="logo.svg" class="w-7 h-7 rounded-lg" /><span class="font-extrabold">Nova نوفا</span></div>
@@ -241,7 +245,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+  import { getAuth, setPersistence, browserLocalPersistence, browserSessionPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
   const PLACES = [
@@ -259,14 +263,10 @@
   const PBYNAME = Object.fromEntries(PLACES.map(x => [x.n, x]));
   const pInfo = idOrName => P[idOrName] || PBYNAME[idOrName] || P.irbid;
   const optsHtml = (allTxt) => (allTxt ? `<option value="">${allTxt}</option>` : "") + PLACES.map(x => `<option value="${x.id}">${x.n}</option>`).join("");
-  ["fFrom","fTo","tFrom","tTo","iFrom","iTo"].forEach(id => {
-    const el = document.getElementById(id);
-    el.innerHTML = optsHtml(id==="fFrom" ? "من: الكل" : id==="fTo" ? "إلى: الكل" : "");
-  });
+  ["fFrom","fTo","tFrom","tTo","iFrom","iTo"].forEach(id => { document.getElementById(id).innerHTML = optsHtml(id==="fFrom" ? "من: الكل" : id==="fTo" ? "إلى: الكل" : ""); });
   document.getElementById("tFrom").value = "amman_new"; document.getElementById("tTo").value = "zarqa";
   document.getElementById("iFrom").value = "irbid"; document.getElementById("iTo").value = "zarqa";
 
-  // نافذة تأكيد وإدخال Nova بدون رابط GitHub
   let dlgCb = null;
   function novaAsk(msg, withInput = false, defVal = "") {
     return new Promise(res => {
@@ -275,12 +275,7 @@
       document.getElementById("nDlg").classList.remove("hidden");
     });
   }
-  window.dlgRes = (ok) => {
-    document.getElementById("nDlg").classList.add("hidden");
-    if (!dlgCb) return;
-    const inp = document.getElementById("dIn"), cb = dlgCb; dlgCb = null;
-    cb(ok ? (inp.classList.contains("hidden") ? true : inp.value) : false);
-  };
+  window.dlgRes = (ok) => { document.getElementById("nDlg").classList.add("hidden"); if (!dlgCb) return; const inp = document.getElementById("dIn"), cb = dlgCb; dlgCb = null; cb(ok ? (inp.classList.contains("hidden") ? true : inp.value) : false); };
 
   if (typeof firebaseConfig === "undefined") toast("ملف config.js غير موجود!", "err");
   const ADMIN_EMAIL = "0799033446@nova-jo.app", DEDUCT = 1, STOP_BAL = -2;
@@ -351,8 +346,16 @@
     try { const d = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=jo&accept-language=ar&limit=1&q=${encodeURIComponent(val+" "+city)}`)).json(); if (d.length) { const la=parseFloat(d[0].lat), ln=parseFloat(d[0].lon); if (isP) pLoc={lat:la,lng:ln,q:val}; else dLoc={lat:la,lng:ln,q:val}; window.gTab(w); } } catch {}
   };
 
-  // الواجهات والمصادقة
-  window.selPort = (p) => { port = p; ["customer","captain","admin"].forEach(k => { const b=document.getElementById("bp_"+k); if(b) b.className=k===p?"p-on border-2 rounded-2xl py-2 text-xs font-extrabold":"border-2 border-slate-200 text-slate-600 rounded-2xl py-2 text-xs font-extrabold"; }); if (p==="admin") isReg=false; updAuth(); };
+  // تذكرني + الواجهات
+  function loadRem() {
+    try {
+      const on = localStorage.getItem("nova_rem_on_" + port) !== "0";
+      const ph = localStorage.getItem("nova_rem_" + port) || "";
+      document.getElementById("remMe").checked = on;
+      document.getElementById("aPhone").value = on ? ph : "";
+    } catch {}
+  }
+  window.selPort = (p) => { port = p; ["customer","captain","admin"].forEach(k => { const b=document.getElementById("bp_"+k); if(b) b.className=k===p?"p-on border-2 rounded-2xl py-2 text-xs font-extrabold":"border-2 border-slate-200 text-slate-600 rounded-2xl py-2 text-xs font-extrabold"; }); if (p==="admin") isReg=false; updAuth(); loadRem(); };
   function updAuth() {
     const n = { customer:"الركاب", captain:"الكابتن", admin:"الإدارة" };
     document.getElementById("regBox").classList.toggle("hidden", !isReg);
@@ -367,7 +370,7 @@
     document.getElementById("pSwitch").classList.add("hidden");
     const t = { customer:['Nova <span class="text-emerald-400">للركاب</span>','إربد ومجمعاتها • عمّان • الزرقاء • المفرق'], captain:['Nova <span class="text-amber-400">للكابتن</span>','تطبيق السائقين • قبول فوري'], admin:['Nova <span class="text-red-400">الإدارة</span>','التحكم والتسعيرة والخصومات'] };
     document.getElementById("hTitle").innerHTML = t[locked][0]; document.getElementById("hSub").textContent = t[locked][1]; window.selPort(locked);
-  } else updAuth();
+  } else { updAuth(); loadRem(); }
 
   // مكالمات النت WebRTC
   function endLocal() { cUns.forEach(u=>u()); cUns=[]; if(cTmr){clearInterval(cTmr);cTmr=null;} if(pc){try{pc.close();}catch{} pc=null;} if(lStr){lStr.getTracks().forEach(t=>t.stop());lStr=null;} aCallId=null; iCall=null; muted=false; iceQ=[]; document.getElementById("remoteAudio").srcObject=null; document.getElementById("actCall").classList.add("hidden"); document.getElementById("incCall").classList.add("hidden"); }
@@ -420,6 +423,13 @@
     e.preventDefault();
     try {
       const ph = document.getElementById("aPhone").value.trim(), pw = document.getElementById("aPass").value, em = pEmail(ph);
+      const rem = document.getElementById("remMe").checked;
+      await setPersistence(auth, rem ? browserLocalPersistence : browserSessionPersistence);
+      try {
+        if (rem) { localStorage.setItem("nova_rem_"+port, ph); localStorage.setItem("nova_rem_on_"+port, "1"); }
+        else { localStorage.removeItem("nova_rem_"+port); localStorage.setItem("nova_rem_on_"+port, "0"); }
+      } catch {}
+
       if (isReg) {
         const nm = document.getElementById("rName").value.trim(), rl = port==="captain"?"captain":"customer", car = document.getElementById("rCar").value.trim(), pl = document.getElementById("rPlate").value.trim();
         if (!nm) return toast("أدخل الاسم", "err");
@@ -439,7 +449,7 @@
       }
     } catch (err) { toast(err.message.includes("invalid-credential")?"رقم الهاتف أو كلمة المرور خطأ":err.message, "err"); }
   });
-  window.logout = async () => { endLocal(); unsubs.forEach(u=>u()); unsubs=[]; await signOut(auth); toast("تم تسجيل الخروج"); };
+  window.logout = async () => { endLocal(); unsubs.forEach(u=>u()); unsubs=[]; await signOut(auth); loadRem(); toast("تم تسجيل الخروج"); };
 
   onAuthStateChanged(auth, async (u) => {
     endLocal(); unsubs.forEach(x=>x()); unsubs=[];
